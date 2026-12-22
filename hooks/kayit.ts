@@ -85,6 +85,10 @@ export type Durum = {
   bozukOzellikler: string[]
   haberVerildi?: string
   sonAylikKontrol?: string
+  /** Otomatik rapor: kullanıcı açıkça "evet" demeden gönderilmez. */
+  raporIzni?: 'evet' | 'hayir'
+  raporSoruldu?: string
+  sonRapor?: string
   /** proje → kurulan skill'lerin son güncelleme kontrolü (ISO) */
   skillKontrol?: Record<string, string>
 }

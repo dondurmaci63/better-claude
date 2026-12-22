@@ -5,6 +5,7 @@ import { BAGLAYICI_DOSYASI } from './baglayici'
 import { bugun, ustKlasor } from './ortak'
 import { projeOku } from './kayit'
 import { tasarrufMetni } from './islemler'
+import { codeRaporu } from './gonder'
 
 type $ = EngineInterface
 
@@ -42,6 +43,9 @@ export async function bildirimMetni($: $, proje: string, girdi: string): Promise
   const x = /^([1-5])(?:\s*\/\s*5)?(?=\s|$)\s*([\s\S]*)$/.exec(girdi.trim())
   const puan = x ? `${x[1]}/5` : ''
   const yorum = (x ? x[2]! : girdi).trim().slice(0, 1000)
+  if ((puan || yorum) && (await codeRaporu($, proje, { puan: x ? Number(x[1]) : undefined, yorum }).catch(() => false))) {
+    return `✅ Geri bildirimin gönderildi, teşekkürler!${puan ? ` Puan: ${puan}` : ''}${yorum ? `\nYorum: ${yorum.slice(0, 500)}` : ''}`
+  }
   const { version } = JSON.parse(await $.fs.read(`${$.plugin.root}/.claude-plugin/plugin.json`)) as { version: string }
   const p = await projeOku($, proje)
   const say = (tur: string) => p.kurulanlar.filter(k => k.tur === tur).length

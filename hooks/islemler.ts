@@ -333,26 +333,29 @@ export async function kullanilmayanlar($: $, proje: string, sunucular: { name: s
 }
 
 /** Öncesi/sonrası tasarruf (kullanım verisiyle, tahmini). */
-export async function tasarrufMetni($: $, proje: string): Promise<string> {
-  const k = await kullanimOku($)
-  const gunler = k.gunler[proje] ?? {}
-  const p = await projeOku($, proje)
-  const ilkKurulum = p.kurulanlar.map(x => x.tarih.slice(0, 10)).sort()[0]
-  const ort = (f: (g: string) => boolean) => {
-    const sec = Object.entries(gunler).filter(([g]) => f(g))
+/** Kurulum öncesi/sonrası mesaj başına token (tahmini). yuzde: azalma; artış eksi çıkar. */
+export async function tasarrufOlc($: $, proje: string): Promise<{ tur: number; ortalama?: number; once?: number; sonra?: number; yuzde?: number; kurulumVar: boolean }> {
+  const gunler = Object.entries((await kullanimOku($)).gunler[proje] ?? {})
+  const ilkKurulum = (await projeOku($, proje)).kurulanlar.map(x => x.tarih.slice(0, 10)).sort()[0]
+  const ort = (f: (g: string) => boolean): number | undefined => {
+    const sec = gunler.filter(([g]) => f(g))
     const tur = sec.reduce((s, [, v]) => s + v.tur, 0)
-    const tok = sec.reduce((s, [, v]) => s + v.token, 0)
-    return tur ? Math.round(tok / tur) : null
+    return tur ? Math.round(sec.reduce((s, [, v]) => s + v.token, 0) / tur) : undefined
   }
-  if (!ilkKurulum) {
-    const o = ort(() => true)
-    return o === null ? 'Tasarruf: henüz ölçüm yok.' : `Ortalama mesaj başına ≈${o.toLocaleString('tr-TR')} token (tahmini; kıyas için önce/sonra verisi bekleniyor).`
-  }
+  const tur = gunler.reduce((s, [, v]) => s + v.tur, 0)
+  if (!ilkKurulum) return { tur, ortalama: ort(() => true), kurulumVar: false }
   const once = ort(g => g < ilkKurulum)
   const sonra = ort(g => g >= ilkKurulum)
-  if (once === null || sonra === null) return 'Tasarruf: öncesi/sonrası kıyası için yeterli veri yok (tahmini).'
-  const fark = Math.round(((once - sonra) / once) * 100)
-  return `Tasarruf (tahmini): mesaj başına ${once.toLocaleString('tr-TR')} → ${sonra.toLocaleString('tr-TR')} token (${fark >= 0 ? '%' + fark + ' azaldı' : '%' + -fark + ' arttı'}).`
+  return { tur, once, sonra, yuzde: once && sonra !== undefined ? Math.round(((once - sonra) / once) * 100) : undefined, kurulumVar: true }
+}
+
+export async function tasarrufMetni($: $, proje: string): Promise<string> {
+  const o = await tasarrufOlc($, proje)
+  if (!o.kurulumVar) {
+    return o.ortalama === undefined ? 'Tasarruf: henüz ölçüm yok.' : `Ortalama mesaj başına ≈${o.ortalama.toLocaleString('tr-TR')} token (tahmini; kıyas için önce/sonra verisi bekleniyor).`
+  }
+  if (o.yuzde === undefined) return 'Tasarruf: öncesi/sonrası kıyası için yeterli veri yok (tahmini).'
+  return `Tasarruf (tahmini): mesaj başına ${o.once!.toLocaleString('tr-TR')} → ${o.sonra!.toLocaleString('tr-TR')} token (${o.yuzde >= 0 ? '%' + o.yuzde + ' azaldı' : '%' + -o.yuzde + ' arttı'}).`
 }
 
 /** Aylık kontrol: sadece tuşa basınca; dış güncellemeyi kurmaz, sadece haber verir. */

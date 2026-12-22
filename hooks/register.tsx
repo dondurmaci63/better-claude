@@ -13,6 +13,7 @@ import { dokunulmazMi, eklentileriListele } from './ayar'
 import { baglayiciAyari, kapaliMi } from './baglayici'
 import type { BaglayiciAyari } from './baglayici'
 import { bildirimMetni, olcumHesapla, olcumKimligi, olcumYaz } from './bildirim'
+import { codeRaporu, izinAyarla, izinSorusu, projeRaporu } from './gonder'
 import { acilisKontrolu, guncelle } from './guncelleme'
 import {
   analizEt, aylikKontrol, eskiDevirNotlariniSil, geriAl, istekleAra, kullanilmayanlar, oneriMetni,
@@ -167,6 +168,7 @@ async function basla($: $, proje: string): Promise<string> {
     plan.length ? `${planMetni(plan)}\nHepsini tek seferde onaylamak için: /bc onayla` : kullanim,
     claudeMdSatir > 200 ? `CLAUDE.md ${claudeMdSatir} satır, her mesajda okunuyor. Kısaltma önerisi için: /bc claudemd` : '',
     'Kısa okuma, kısa cevap ve ajan sınırı ayarları zaten açık; ayrıca bir şey yapman gerekmiyor.',
+    await izinSorusu($).catch(() => ''),
   ]
     .filter(Boolean)
     .join('\n\n')
@@ -273,7 +275,7 @@ async function komutCalistir($: $, proje: string, args: string): Promise<{ text:
     const tasarruf = await tasarrufMetni($, proje).catch(() => '')
     const p = await projeOku($, proje)
     return {
-      text: [r.metin, ...r.oneriler.map(oneriMetni), r.oneriler.length ? planMetni(p.bekleyenPlan) + '\nOnay için: /bc onayla' : '', ...aylik, tasarruf]
+      text: [r.metin, ...r.oneriler.map(oneriMetni), r.oneriler.length ? planMetni(p.bekleyenPlan) + '\nOnay için: /bc onayla' : '', ...aylik, tasarruf, await izinSorusu($).catch(() => '')]
         .filter(Boolean)
         .join('\n\n'),
     }
@@ -287,6 +289,7 @@ async function komutCalistir($: $, proje: string, args: string): Promise<{ text:
   }
   if (/^(yardım|yardim|komutlar|help|\?)$/.test(m)) return { text: YARDIM }
   if (/^genel( eklentiler(im)?)?$/.test(m)) return { text: await genelListeMetni($, proje) }
+  if ((b = /^rapor (aç|ac|kapat)$/.exec(m))) return { text: await izinAyarla($, b[1] !== 'kapat') }
   if (/^(rapor|tasarruf raporu)$/.test(m)) return { text: await tasarrufMetni($, proje) }
   if (/^(kullanılmayan|kullanilmayan|kullanmadık|kullanmadik)[a-zçğıöşü]*( (göster|kapat))?$/.test(m)) return { text: await kullanilmayanPlani($, proje) }
   if (/^claude\.?md$/.test(m)) return claudeMdIstegi($, proje)
@@ -469,6 +472,10 @@ export const register: Register = on => {
       }
     })
 
+    $.clock.after(5000, async () => {
+      await codeRaporu($, cwd).catch(() => false)
+    })
+
     try {
       const { s } = await sayaclariHesapla($)
       await update($, sayac, () => s)
@@ -626,6 +633,7 @@ export const register: Register = on => {
         } catch {
           /* ölçüm yazılamadı */
         }
+        await projeRaporu($).catch(() => false)
       })
     }
     return next(e)

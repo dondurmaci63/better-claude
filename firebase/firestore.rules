@@ -1,0 +1,29 @@
+rules_version = '2';
+// Better-Claude raporları: herkes yalnızca aşağıdaki biçimde yeni rapor ekleyebilir.
+// Kimse buradan okuyamaz, değiştiremez, silemez; raporları proje sahibi Firebase konsolunda görür.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function sayi(v, en_az, en_cok) {
+      return v is number && v >= en_az && v <= en_cok;
+    }
+    match /raporlar/{id} {
+      allow create: if request.resource.data.keys().hasOnly(['surum', 'yer', 'tur', 'yuzde', 'olcum', 'eklenti', 'skill', 'kapali', 'puan', 'yorum'])
+        && request.resource.data.keys().hasAll(['surum', 'yer', 'tur', 'olcum', 'eklenti', 'skill', 'kapali'])
+        && request.resource.data.surum is string && request.resource.data.surum.matches('^[0-9]+[.][0-9]+[.][0-9]+$')
+        && request.resource.data.yer in ['code', 'proje']
+        && request.resource.data.tur in ['otomatik', 'bildirim']
+        && sayi(request.resource.data.olcum, 0, 1000000)
+        && sayi(request.resource.data.eklenti, 0, 1000)
+        && sayi(request.resource.data.skill, 0, 1000)
+        && sayi(request.resource.data.kapali, 0, 1000)
+        && sayi(request.resource.data.get('yuzde', 0), -1000, 100)
+        && sayi(request.resource.data.get('puan', 1), 1, 5)
+        && request.resource.data.get('yorum', '') is string
+        && request.resource.data.get('yorum', '').size() <= 500;
+      allow read, update, delete: if false;
+    }
+    match /{belge=**} {
+      allow read, write: if false;
+    }
+  }
+}

@@ -1,5 +1,9 @@
 # Değişiklikler
 
+## 1.6.0
+
+- Yeni: gönüllü otomatik rapor. Kapalı gelir, bir kez sorulur; `/bc rapor aç` ile açılır, `/bc rapor kapat` ile kapanır. Neyin gittiği README'de yazar.
+
 ## 1.5.0
 
 - Yeni: `/bc geri bildirim`. Tasarruf tahmini, puan ve yorumla bir rapor hazırlar; kendiliğinden göndermez, GitHub'da kullanıcı gönderir.

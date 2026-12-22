@@ -50,7 +50,8 @@ Liste her zaman `/bc yardım` ile de çıkar. Proje sohbetlerindeki farklar tabl
 | `/bc devir` | Yeni sohbete geçmek için kısa not hazırlar (token harcar) |
 | `/bc claudemd` | CLAUDE.md uzunsa kısaltma önerir (token harcar) |
 | `/bc güncelle` | Yeni sürüm varsa kurar ya da nasıl kurulacağını söyler |
-| `/bc geri bildirim 4 yorumun` | Geliştirici için rapor hazırlar; göndermeyi sen yaparsın |
+| `/bc geri bildirim 4 yorumun` | Geliştiriciye puanını ve yorumunu iletir |
+| `/bc rapor aç` | Gönüllü otomatik raporu açar; `/bc rapor kapat` kapatır |
 | `/bc yardım` | Bu listeyi gösterir |
 
 **Proje sohbetlerinde** komutların çoğu çalışır, farklar şunlar:
@@ -81,13 +82,22 @@ Tasarruf miktarı projeye göre değişir; eklentinin gösterdiği rakamlar tahm
 
 ## Gizlilik
 
-Kayıtlar bilgisayarında `~/.claude/token-yardimcisi` klasöründe durur. Eklenti yalnızca arama, indirme ve güncelleme kontrolü için GitHub'a bağlanır; proje dosyalarını göndermez. Aradığın kelimeler GitHub aramasına gider. Devir notunu hazırlarken sohbetin, normal kullanımdaki gibi Claude'a gider.
+Kayıtlar bilgisayarında `~/.claude/token-yardimcisi` klasöründe durur. Eklenti arama, indirme ve güncelleme kontrolü için GitHub'a, yalnızca izin verirsen rapor için Firebase'e bağlanır; proje dosyalarını göndermez. Aradığın kelimeler GitHub aramasına gider. Devir notunu hazırlarken sohbetin, normal kullanımdaki gibi Claude'a gider.
 
 Proje sohbetlerinde bağlayıcı kapattıysan, tasarruf tahmini için Projenin `projem/olcum` klasörüne yalnızca sayılar yazılır ve 60 gün sonra silinir.
 
-### Geri bildirim
+### Geri bildirim ve otomatik rapor
 
-Eklenti kendiliğinden rapor göndermez. `/bc geri bildirim` yazarsan sürüm, tahmini tasarruf yüzdesi, kurulan ve kapatılan sayıları, puanın ve yorumunla bir metin hazırlar. Proje, dosya ve hesap bilgisi eklemez. Metni okuyup GitHub'da kendin gönderirsin; [Issues](https://github.com/dondurmaci63/better-claude/issues) sayfasında GitHub adınla herkese açık görünür.
+Otomatik rapor **kapalı** gelir. Eklenti bir kez sorar; `/bc rapor aç` yazmadıkça hiçbir rapor gönderilmez. Açarsan haftada en çok bir kez şunlar gider:
+
+- eklenti sürümü ve kullanıldığı yer (Proje sohbeti ya da Code)
+- tahmini tasarruf yüzdesi ve kaç ölçüme dayandığı
+- kurulan eklenti ve skill sayısı, kapatılan bağlayıcı sayısı
+- `/bc geri bildirim` yazarsan puanın ve yorumun
+
+Proje, dosya, eklenti, hesap adı ve sohbet içeriği gönderilmez. Raporlar geliştiricinin Google Firebase veritabanında toplanır ve oradan dışarıya okunamaz ([kurallar](firebase/firestore.rules)). Google, her internet isteğinde olduğu gibi IP adresini görür. İstediğin an `/bc rapor kapat` yazabilirsin. Proje sohbetlerinde izin her Proje için ayrıdır.
+
+İzin vermeden de geri bildirim yazabilirsin: `/bc geri bildirim` metni hazırlar, GitHub'da kendin gönderirsin. O zaman [Issues](https://github.com/dondurmaci63/better-claude/issues) sayfasında GitHub adınla herkese açık görünür.
 
 ## Kaldırma
 
