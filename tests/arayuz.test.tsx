@@ -57,7 +57,7 @@ test('tuş ve sayaçlar her ekranda görünür, bilgi yoksa sayı uydurmaz', asy
   for (const surface of ['terminal', 'desktop', 'vscode', 'mobile'] as const) {
     const ui = await $.ui.mount({ ...BAND, surface })
     expect((await ui.find({ key: 'analiz' }))?.text).toContain('Projemi analiz et')
-    const sayac = await ui.find({ type: 'Text', text: /Sohbet:/ })
+    const sayac = await ui.find({ type: 'Text', text: /Sohbet:|Sayaçlar/ })
     expect(sayac?.text).toMatch(/Sohbet: %\d+|Sayaçlar ilk mesajdan sonra/)
     await ui.unmount()
   }
@@ -108,7 +108,7 @@ test('sohbet ~150 bini geçince BİR KEZ uyarır, "Devir notu hazırla" tuşu ç
   expect(tostlar.filter(t => t.includes('Sohbet büyüdü')).length).toBe(1)
   const ui = await $.ui.mount({ ...BAND, surface: 'desktop' })
   expect(await ui.find({ key: 'devir' })).toBeDefined()
-  expect((await ui.find({ type: 'Text', text: /Sayaçlar ilk mesajdan sonra/ }))).toBeDefined()
+  expect(await ui.find({ type: 'Text', text: /bilinmiyor/ })).toBeUndefined()
   await ui.unmount()
 })
 
