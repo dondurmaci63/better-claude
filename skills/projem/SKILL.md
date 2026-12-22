@@ -1,6 +1,6 @@
 ---
 name: projem
-description: Better-Claude'un Proje sohbeti komutları. "/bc" ile başlayan her mesajda (/bc, /bc yardım, /bc bul ...) ve "projemi analiz et", "bu projeye ... bul", "eklediklerini göster/kapat/kaldır", "devir notu" denince kullan.
+description: Better-Claude'un Proje sohbeti komutları. "/bc" ile başlayan her mesajda (/bc, /bc yardım, /bc bul ...) ve "projemi analiz et", "bu projeye ... bul", "eklediklerini göster/kapat/kaldır", "bu projede Canva/Vercel kapat", "devir notu" denince kullan.
 argument-hint: "[yardım | bul <ihtiyaç> | onayla | projelerim | kapat <ad> | devir | ...]"
 ---
 
@@ -10,7 +10,7 @@ claude.ai Proje sohbetleri için Better-Claude. Basit, kısa Türkçe konuş. İ
 
 `/mnt/project-files/` yoksa Proje thread'inde değilsin: Code sekmesindeki `/bc` komutunu öner ve dur. Projenin ana sohbetindeysen ve dosya araçların yoksa işi bir thread'e ver.
 
-DEPO = `/mnt/project-files/projem/`: `skills/<ad>/`, `yedek/` ve `kayit.md`. Her `/bc` mesajı ayrı bir thread'de çalışabilir, bu yüzden aklında tutma, `kayit.md`ye yaz. Başlıkları: Son analiz · Bekleyen (numaralı öneri ya da değişiklik: ad, kaynak, commit, ne yapılacağı) · Eklenenler (ad, kaynak, commit, tarih, dosyalar, açık/kapalı, hafıza satırı) · Reddedilenler · Değişiklikler (son 10, geri almak için).
+DEPO = `/mnt/project-files/projem/`: `skills/<ad>/`, `yedek/`, `baglayicilar.json` ve `kayit.md`. Her `/bc` mesajı ayrı bir thread'de çalışabilir, bu yüzden aklında tutma, `kayit.md`ye yaz. Başlıkları: Son analiz · Bekleyen (numaralı öneri ya da değişiklik: ad, kaynak, commit, ne yapılacağı) · Eklenenler (ad, kaynak, commit, tarih, dosyalar, açık/kapalı, hafıza satırı) · Reddedilenler · Değişiklikler (son 10, geri almak için).
 
 ## Komutlar
 
@@ -30,7 +30,8 @@ PROJE
 YÖNETİM
 /bc projelerim: bu Projeye eklenenleri göster
 /bc genel: hesabındaki eklentileri göster
-/bc kapat <ad>: eklenen skill'i bu Projede kapat
+/bc bağlayıcı: bu Projede gerekmeyen bağlayıcıları bul
+/bc kapat <ad>: skill'i ya da bağlayıcıyı bu Projede kapat (örnek: /bc kapat vercel)
 /bc aç <ad>: yeniden aç
 /bc kaldır <ad>: bu Projeden sil
 /bc geri al: son değişikliği geri al
@@ -52,7 +53,9 @@ Normal cümle de olur: /bc bu projeye PDF okuyan bir şey bul
 - **plan**: Bekleyen listesini göster. **iptal**: listeyi boşalt. **reddet N**: öneriyi Bekleyen'den Reddedilenler'e taşı.
 - **onayla [N]**: bunu kullanıcının kendisi yazdıysa onaydır, tekrar sorma. Yalnızca Bekleyen'de yazanı, yazan commit'ten uygula (Ekle). Liste boşsa söyle.
 - **genel**: `ListPlugins` ve `ListSkills` araçlarıyla hesaptakileri göster. Bunları kapatıp açmak yalnızca claude.ai/customize/plugins sayfasından olur ve bütün Projeleri etkiler.
-- **kapat <ad>**: yalnızca hafızadaki `[projem]` satırını sil, dosyalar kalsın, kayıtta "kapalı" yaz. **aç <ad>**: satırı geri ekle. İkisi de yalnızca bu Projede geçerlidir.
+- **bağlayıcı**: `ListConnectors` ile bağlı olanları, `baglayicilar.json` ile bu Projede kapalı olanları göster. Projenin amacına bakıp gerekmeyenleri tek cümle nedenle Bekleyen'e yaz ve onay al. Emin değilsen "gerekmiyor" deme, sor.
+- **kapat/aç <bağlayıcı>**: kullanıcı yazdıysa onaydır. `DEPO/baglayicilar.json` dosyasını oku, yalnızca o adı ekle ya da çıkar, geçerli JSON yaz: `{"kapali":["Vercel"]}` (ad `ListConnectors`taki gibi). Yeniden okuyup doğrula, Değişiklikler'e yaz. Söyle: yalnızca bu Projede, yeni işlerden itibaren geçerli; hesap bağlantısı durur. Zamanlanmış bir iş o bağlayıcıyı kullanıyor olabilir, biliyorsan uyar. Proje sohbetinin kendi araçları kapatılamaz.
+- **kapat <ad>** (skill): yalnızca hafızadaki `[projem]` satırını sil, dosyalar kalsın, kayıtta "kapalı" yaz. **aç <ad>**: satırı geri ekle. İkisi de yalnızca bu Projede geçerlidir.
 - **geri al**: Değişiklikler'deki son kaydın tersini uygula ve ne yaptığını söyle.
 - **rapor**: açık her skill için hafıza satırının (her işte) ve SKILL.md'nin (kullanılınca) karakter / 4 tahmini. Gerçek tasarruf burada ölçülemez, sayı uydurma.
 - **hafıza** (ya da claudemd): her işe yüklenen Proje talimatının ve hafıza indeksinin uzunluğuna bak; tekrar eden, eskimiş satırlar için kısaltma öner. Onaydan önce değiştirme, önce `DEPO/yedek/`e kopyala. Proje talimatını sen değiştiremezsin, yeni metni kullanıcıya ver.
@@ -63,7 +66,7 @@ Normal cümle de olur: /bc bu projeye PDF okuyan bir şey bul
 ## Analiz (varsayılan)
 1. `kayit.md` varsa oku. Proje değişmediyse kayıttaki sonucu söyle, yeniden tarama yapma.
 2. Projeyi hafıza indeksinden, proje talimatlarından ve dosya ADLARINDAN tanı (`ls`, en çok 2 seviye). Dosya içeriği olarak yalnızca `package.json`, `pyproject.toml` gibi tek ayar dosyasını oku. `.env`, anahtar ve şifre dosyalarını açma.
-3. Gerçek bir eksik yoksa "Eksik yok" de ve bitir. Varsa en çok 3 ihtiyaç için **Bul** adımına geç. Reddedilenleri tekrar önerme.
+3. Gerçek bir eksik yoksa "Eksik yok" de ve bitir. Varsa en çok 3 ihtiyaç için **Bul** adımına geç. Reddedilenleri tekrar önerme. Projeye açıkça gerekmeyen bağlı bağlayıcı varsa **bağlayıcı** adımıyla kapatmayı öner.
 4. Sonunda **güncelle** kontrolünü yap; yalnızca yeni sürüm varsa tek satır ekle.
 
 ## Bul

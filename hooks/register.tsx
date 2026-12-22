@@ -10,6 +10,7 @@ import type { PlanAdimi } from './kayit'
 import { projeyiTani, turAciklamasi } from './tani'
 import { eksikIhtiyaclar } from './katalog'
 import { dokunulmazMi, eklentileriListele } from './ayar'
+import { kapaliBaglayicilar, kapaliMi } from './baglayici'
 import { acilisKontrolu, guncelle } from './guncelleme'
 import {
   analizEt, aylikKontrol, eskiDevirNotlariniSil, geriAl, istekleAra, kullanilmayanlar, oneriMetni,
@@ -266,6 +267,7 @@ async function komutCalistir($: $, proje: string, args: string): Promise<{ text:
   if (/^claude\.?md$/.test(m)) return claudeMdIstegi($, proje)
   if (/^(güncelle|guncelle)(me|meleri kontrol et)?$/.test(m)) return { text: await guncelle($, proje) }
   if (/^geri ?al/.test(m)) return { text: await geriAl($, proje) }
+  if (/^ba[gğ]lay[ıi]c[ıi]/.test(m)) return { text: 'Bağlayıcıları projeye göre kapatma yalnızca claude.ai Proje sohbetlerinde çalışır.' }
   if (m === 'durum') {
     const { s } = await sayaclariHesapla($)
     return { text: sayacMetni(s) }
@@ -331,6 +333,8 @@ export const register: Register = on => {
   let cwd = '.'
   let uyarildi = false
   let onbellekUyarildi = false
+  // Sohbet boyunca aynı kalır (değişirse önbellek bozulur); değişiklik yeni işte geçerli olur.
+  let kapaliListe: Promise<string[]> | null = null
   // Ajan kuralları (tur başına)
   let turAjan = 0
   let fazlaOnay = false
@@ -448,8 +452,16 @@ export const register: Register = on => {
   // Her sohbete eklenen kısa ve SABİT talimat.
   on('prompt.compose', async ($, e, next) => {
     const r = await next(e)
-    return { sections: [...r.sections, { id: `${MOD}:kurallar`, text: (await projeSohbetiMi($)) ? PROJE_TALIMATI : SABIT_TALIMAT, scope: 'session' as const }] }
+    let text = SABIT_TALIMAT
+    if (await projeSohbetiMi($)) {
+      const k = await (kapaliListe ??= kapaliBaglayicilar($))
+      text = PROJE_TALIMATI + (k.length ? ` Connectors the user turned off for this Project (do not use or offer to connect; "/bc aç <name>" turns one back on): ${k.join(', ')}.` : '')
+    }
+    return { sections: [...r.sections, { id: `${MOD}:kurallar`, text, scope: 'session' as const }] }
   })
+
+  // Bu Projede kapatılan bağlayıcıların araçları Claude'a hiç gösterilmez.
+  on('tool.offer', async ($, e, next) => (kapaliMi(e.tool, await (kapaliListe ??= kapaliBaglayicilar($))) ? { isOffered: false } : next(e)))
 
   on('session.measure', async ($, e, next) => {
     try {

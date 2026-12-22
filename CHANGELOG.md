@@ -1,5 +1,9 @@
 # Değişiklikler
 
+## 1.3.0
+
+- Yeni: bağlayıcıları (Canva, Gmail, Vercel…) Projeye özel kapatma: `/bc bağlayıcı`, `/bc kapat <ad>`, `/bc aç <ad>`. Kapalı olanın araçları o Projede Claude'a gösterilmez, hesap bağlantısı durur.
+
 ## 1.2.0
 
 - Düzeltme: Proje sohbetinde `/bc` yazınca hiç cevap gelmiyordu. Eklentinin kendi komutu orada engelleniyordu; artık mesaj Claude'a ulaşıyor ve `projem` skill'i cevaplıyor.
