@@ -1,5 +1,13 @@
 # Değişiklikler
 
+## 1.2.0
+
+- Düzeltme: Proje sohbetinde `/bc` yazınca hiç cevap gelmiyordu. Eklentinin kendi komutu orada engelleniyordu; artık mesaj Claude'a ulaşıyor ve `projem` skill'i cevaplıyor.
+- Yeni: Proje sohbetlerinde yardım, plan, onayla, iptal, reddet, genel, kapat, aç, geri al, rapor, hafıza ve güncelle komutları. Onay bekleyenler dosyada tutulur, başka bir sohbetten de onaylanabilir.
+- Düzeltme: bildirimlerde eklentinin adı iki kez yazıyordu.
+- Düzeltme: ilk mesajdan önce sayaçlar "bilinmiyor" yazmıyor.
+- Yeni: bulut oturumunda yapılan değişikliğin kalıcı olmadığı söylenir.
+
 ## 1.1.0
 
 - Düzeltme: eklentinin adı `better-claude` olunca kod eski adı (`token-yardimcisi`) kullanmaya devam ediyordu. Sayaçlar, panel ve Claude'un çağırdığı araçlar artık doğru ada bağlı. Eski kayıtlar korunur.

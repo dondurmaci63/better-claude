@@ -21,11 +21,11 @@ Sonra yeni bir sohbet aç.
 | Nerede | Nasıl |
 | :- | :- |
 | Code sekmesi, terminal | Mesaj kutusunun üstündeki **Projemi analiz et** tuşu ya da `/bc` |
-| claude.ai Proje sohbetleri | `/bc` ya da "projemi analiz et" yaz (tuş burada görünmez) |
+| claude.ai Proje sohbetleri | `/bc yardım` ya da "projemi analiz et" yaz. Komutu Claude cevaplar, tuş burada görünmez |
 
 ## Komutlar
 
-Hepsini Code sekmesinde ya da terminalde yaz. Liste her zaman `/bc yardım` ile de çıkar.
+Liste her zaman `/bc yardım` ile de çıkar. Proje sohbetlerindeki farklar tablonun altında.
 
 | Komut | Ne yapar |
 | :- | :- |
@@ -51,7 +51,16 @@ Hepsini Code sekmesinde ya da terminalde yaz. Liste her zaman `/bc yardım` ile 
 | `/bc güncelle` | Yeni sürüm varsa kurar ya da nasıl kurulacağını söyler |
 | `/bc yardım` | Bu listeyi gösterir |
 
-Proje sohbetlerinde bunların beşi çalışır: `/bc`, `/bc bul <ihtiyaç>`, `/bc projelerim`, `/bc kaldır <ad>`, `/bc devir`.
+**Proje sohbetlerinde** komutların çoğu çalışır, farklar şunlar:
+
+- Yalnızca skill eklenebilir; claude.ai tek bir Projeye eklenti kurmaya izin vermez.
+- `kapat`, `aç` ve `kaldır` yalnızca o Projeye eklenen skill'ler içindir. Hesaptaki eklentiler [Plugins sayfasından](https://claude.ai/customize/plugins) yönetilir.
+- `/bc projelerim` yalnızca içinde bulunduğun Projeyi gösterir.
+- `/bc claudemd` yerine `/bc hafıza` var: Proje hafızası uzunsa kısaltma önerir.
+- `/bc durum`, `/bc kullanılmayan`, `kapat/aç … genel`, tuş ve sayaçlar çalışmaz.
+- Komutları Claude cevapladığı için her biri az da olsa token harcar.
+
+**Bulut oturumlarında** commit edilmeyen değişiklikler sonraki oturuma taşınmaz; kurulan skill'in kalması için `.claude/skills` klasörünü commit et.
 
 ## Ne yapar
 
@@ -59,7 +68,7 @@ Proje sohbetlerinde bunların beşi çalışır: `/bc`, `/bc bul <ihtiyaç>`, `/
 - Önce resmi mağazaya, sonra Anthropic'in skill deposuna, sonra GitHub'a bakar; en çok 3 öneri gösterir.
 - GitHub'dan gelen kodu kurmadan önce bilinen tehlikeli kalıplara karşı tarar. Bu tarama garanti değildir; tanımadığın kaynağı kurmadan önce kendin de bak.
 - Genel eklentileri silmez, kapatır. Her değişiklikten önce yedek alır, "Geri al" ile döner.
-- Her açılışta yeni sürüm var mı diye bakar (token harcamaz). Projeye kurulan skill'leri günde bir kez kontrol eder. Haber verir, onaysız kurmaz.
+- Her açılışta yeni sürüm var mı diye bakar (token harcamaz); Proje sohbetlerinde bunu `/bc` analizinde ve `/bc güncelle` ile yapar. Projeye kurulan skill'leri günde bir kez kontrol eder. Haber verir, onaysız kurmaz.
 - Sohbet büyüyünce uyarır ve kısa bir devir notu hazırlar.
 - Ajanları yalnızca bağımsız parçalarda kullanmaya yönlendirir; 3'ten fazlası için sorar.
 

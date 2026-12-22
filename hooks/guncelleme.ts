@@ -59,7 +59,7 @@ export async function acilisKontrolu($: $, proje: string): Promise<{ yeni: strin
   let yeni: string | null = null
   try {
     yeni = (await kendiGuncellemem($)).yeni
-    if (yeni) mesajlar.push(`Better-Claude ${yeni} çıktı. Güncellemek için: /bc güncelle`)
+    if (yeni) mesajlar.push(`Yeni sürüm çıktı: ${yeni}. Güncellemek için: /bc güncelle`)
   } catch {
     /* internet yok ya da GitHub yanıt vermedi: sessizce geç */
   }

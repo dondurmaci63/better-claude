@@ -40,6 +40,17 @@ export async function ev($: $): Promise<string> {
   return win ?? '.'
 }
 
+/** claude.ai Proje sohbeti mi? Orada tuş, bildirim ve eklenti komutları kullanıcıya ulaşmaz; işi `projem` skill'i yapar. */
+export async function projeSohbetiMi($: $): Promise<boolean> {
+  if ((await $.env.get('CLAUDE_CODE_PROJECTS_SESSION')) === '1') return true
+  return (await $.env.get('CLAUDE_CODE_ENTRYPOINT')) === 'remote_projects'
+}
+
+/** Bulut oturumu mu? Orada commit edilmeyen dosyalar oturumla birlikte silinir. */
+export async function bulutMu($: $): Promise<boolean> {
+  return (await $.env.get('CLAUDE_CODE_REMOTE')) === 'true'
+}
+
 export async function veriKlasoru($: $): Promise<string> {
   return birlestir(await ev($), '.claude', ESKI_AD)
 }

@@ -1,8 +1,8 @@
 import { atom, read, update } from 'claude-code'
 import type { EngineInterface, Register } from 'claude-code'
 import type { TyEkran, TySayac } from '../types'
-import { SABIT_TALIMAT, YARDIM } from './metin'
-import { birlestir, bugun, hataMetni, kisalt, simdi, veriKlasoru, MOD } from './ortak'
+import { PROJE_TALIMATI, SABIT_TALIMAT, YARDIM } from './metin'
+import { birlestir, bugun, hataMetni, kisalt, projeSohbetiMi, simdi, veriKlasoru, MOD } from './ortak'
 import {
   durumGuncelle, durumOku, kullanimGuncelle, projeGuncelle, projeOku, yedekAl,
 } from './kayit'
@@ -60,6 +60,12 @@ async function sayaclariHesapla($: $): Promise<{ s: TySayac; tokens?: number; wi
   const rl = u.rateLimits.find(r => r.kind === 'five_hour') ?? u.rateLimits[0]
   const limit = rl ? `${yuzde(100 - rl.percentUsed)} kaldı` : 'bilinmiyor'
   return { s: { baglam, limit, uyari: null }, tokens: c.tokens, window: c.window }
+}
+
+/** Bilinmeyen sayacı göstermez: bilgi, Claude'a ilk mesaj gidince gelir. */
+function sayacMetni(s: TySayac): string {
+  const bilinen = [s.baglam === 'bilinmiyor' ? '' : `Sohbet: ${s.baglam}`, s.limit === 'bilinmiyor' ? '' : `Limit: ${s.limit}`].filter(Boolean)
+  return bilinen.join(' · ') || 'Sayaçlar ilk mesajdan sonra görünür'
 }
 
 function esik(window: number): number {
@@ -262,7 +268,7 @@ async function komutCalistir($: $, proje: string, args: string): Promise<{ text:
   if (/^geri ?al/.test(m)) return { text: await geriAl($, proje) }
   if (m === 'durum') {
     const { s } = await sayaclariHesapla($)
-    return { text: `Sohbet doluluğu: ${s.baglam} · Limit: ${s.limit}` }
+    return { text: sayacMetni(s) }
   }
   if (m.startsWith('devir')) return { text: await devirNotu($, proje) }
   if (m === 'plan') return { text: planMetni((await projeOku($, proje)).bekleyenPlan) }
@@ -336,6 +342,8 @@ export const register: Register = on => {
 
   on('session.start', async ($, e, next) => {
     cwd = e.cwd
+    // Proje sohbetinde /bc'yi biz alırsak mesaj Claude'a hiç ulaşmaz ve cevap çıkmaz.
+    if (await projeSohbetiMi($)) return next(e)
     try {
       await $.command.register({
         name: KOMUT,
@@ -343,7 +351,7 @@ export const register: Register = on => {
         argumentHint: '[yardım | bul | onayla | projelerim | genel | geri al | devir | güncelle | ...ya da normal bir cümle]',
       })
     } catch (h) {
-      $.ui.toast(`Better-Claude: /${KOMUT} komutu eklenemedi, tuşları kullanabilirsin: ${kisalt(hataMetni(h), 120)}`)
+      $.ui.toast(`/${KOMUT} komutu eklenemedi, tuşları kullanabilirsin: ${kisalt(hataMetni(h), 120)}`)
     }
     try {
       await $.tool.register({
@@ -391,7 +399,7 @@ export const register: Register = on => {
           x.claudeSurumu = version
           x.bozukOzellikler = bozuk
         })
-        if (bozuk.length && d.claudeSurumu) $.ui.toast(`better-claude: Claude güncellendi; uyumsuz özellik kapatıldı: ${bozuk.join(', ')}`)
+        if (bozuk.length && d.claudeSurumu) $.ui.toast(`Claude güncellendi; uyumsuz özellik kapatıldı: ${bozuk.join(', ')}`)
       }
     } catch {
       /* kontrol yapılamadı, sohbet etkilenmez */
@@ -411,7 +419,7 @@ export const register: Register = on => {
         const { liste } = await eklentileriListele($, cwd).catch(() => ({ liste: [] as { id: string; acik: boolean }[] }))
         const ih = await eksikIhtiyaclar($, t, [...p.kurulanlar.map(k => k.eklentiKimligi ?? k.ad), ...liste.filter(x => x.acik).map(x => x.id)], p.reddedilen)
         await projeGuncelle($, cwd, k => void (k.bildirilen = anahtar))
-        if (ih.length > 0) $.ui.toast(`better-claude: ${turAciklamasi(t)} — ${ih[0]!.aciklama} önerebilirim. "Projemi analiz et" tuşuna bas.`)
+        if (ih.length > 0) $.ui.toast(`${turAciklamasi(t)} — ${ih[0]!.aciklama} önerebilirim. "Projemi analiz et" tuşuna bas.`)
       } catch {
         /* sessizce geç */
       }
@@ -440,17 +448,17 @@ export const register: Register = on => {
   // Her sohbete eklenen kısa ve SABİT talimat.
   on('prompt.compose', async ($, e, next) => {
     const r = await next(e)
-    return { sections: [...r.sections, { id: `${MOD}:kurallar`, text: SABIT_TALIMAT, scope: 'session' as const }] }
+    return { sections: [...r.sections, { id: `${MOD}:kurallar`, text: (await projeSohbetiMi($)) ? PROJE_TALIMATI : SABIT_TALIMAT, scope: 'session' as const }] }
   })
 
   on('session.measure', async ($, e, next) => {
     try {
-      if (!(await ozellikAcik($, 'sayac'))) return next(e)
+      if ((await projeSohbetiMi($)) || !(await ozellikAcik($, 'sayac'))) return next(e)
       const { s, tokens, window } = await sayaclariHesapla($)
       if (!uyarildi && typeof tokens === 'number' && tokens >= esik(window)) {
         uyarildi = true
         s.uyari = `Sohbet büyüdü (≈${Math.round(tokens / 1000)}b token). Yeni sohbete geçmek tasarruf sağlar.`
-        $.ui.toast(`better-claude: ${s.uyari} "Devir notu hazırla" tuşu mesaj kutusunun üstünde.`)
+        $.ui.toast(`${s.uyari} "Devir notu hazırla" tuşu mesaj kutusunun üstünde.`)
       } else {
         s.uyari = (await read($, sayac)).uyari
       }
@@ -467,12 +475,12 @@ export const register: Register = on => {
     yazanlar.clear()
     turBasi = Date.now()
     try {
-      if (!onbellekUyarildi) {
+      if (!onbellekUyarildi && !(await projeSohbetiMi($))) {
         const u = await $.session.usage()
         const pc = u.promptCache
         if (pc && pc.isWarm === false && (u.context.tokens ?? 0) >= 60_000) {
           onbellekUyarildi = true
-          $.ui.toast('better-claude: Bu büyük sohbetin önbelleği dolmuş; devam etmek pahalı olabilir. Yeni sohbet + devir notu öneririm (mesajın gönderildi).')
+          $.ui.toast('Bu büyük sohbetin önbelleği dolmuş; devam etmek pahalı olabilir. Yeni sohbet + devir notu öneririm (mesajın gönderildi).')
         }
       }
     } catch {
@@ -502,6 +510,11 @@ export const register: Register = on => {
         if (dusuk) return { deny: `Limitin azaldı (${dusuk.kind} %${dusuk.percentUsed} dolu). Yeni ajan açmıyorum; işi ana sohbette bitir.` }
         anahtar = kisalt(String(e.description ?? '').toLowerCase(), 60)
         if ((basarisiz.get(anahtar) ?? 0) >= 2) return { deny: 'Bu ajan iki kez başarısız oldu; tekrar deneme, işi ana sohbette bitir.' }
+        if (turAjan + 1 > 3 && !fazlaOnay && (await projeSohbetiMi($))) {
+          // Burada soru penceresi açılamaz: bir kez durdur, onayı Claude thread'de alsın.
+          fazlaOnay = true
+          return { deny: '3 ajan sınırı: kullanıcı bu iş için daha fazlasını onayladıysa yeniden dene. Onaylamadıysa nedenini ve maliyetini yazıp onay iste ya da mevcut ajanlarla bitir.' }
+        }
         if (turAjan + 1 > 3 && !fazlaOnay) {
           let cevap = ''
           try {
@@ -654,7 +667,7 @@ export const register: Register = on => {
           />
         ) : null}
         <Text dimColor>
-          Sohbet: {s.baglam} · Limit: {s.limit}
+          {sayacMetni(s)}
         </Text>
       </Box>
     )

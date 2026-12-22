@@ -1,6 +1,6 @@
 // Tuşların ve komutların yaptığı işler. Hepsi yapay zekâ kullanmaz.
 import type { EngineInterface } from 'claude-code'
-import { birlestir, gunFarki, hataMetni, jsonOku, simdi, varMi, veriKlasoru, BozukDosya } from './ortak'
+import { bulutMu, birlestir, gunFarki, hataMetni, jsonOku, simdi, varMi, veriKlasoru, BozukDosya } from './ortak'
 import { durumGuncelle, durumOku, genelGuncelle, kayitlariOku, kullanimOku, projeGuncelle, projeOku } from './kayit'
 import type { Degisiklik, Kurulan, Oneri, PlanAdimi, ProjeKaydi } from './kayit'
 import { projeyiTani, turAciklamasi } from './tani'
@@ -205,6 +205,9 @@ export async function planiUygula($: $, proje: string): Promise<string> {
   }
   if (yapilan.some(y => y.tur !== 'ayar')) rapor.push('🔄 Değişikliklerin çalışması için yeni bir sohbet aç (bu sohbeti yeniden yüklemiyorum).')
   else if (yapilan.length) rapor.push('🔄 Değişiklik yeni sohbetlerde geçerli olur.')
+  if (yapilan.length && (await bulutMu($))) {
+    rapor.push('☁️ Bulut oturumundasın: commit edilmeyen değişiklikler sonraki bulut oturumuna taşınmaz. Skill\'in kalması için .claude/skills klasörünü commit ettir; eklenti kurma ve kapatma ayarları yalnızca bu oturumda geçerlidir.')
+  }
   return rapor.join('\n') || 'Yapılacak bir şey kalmadı.'
 }
 
