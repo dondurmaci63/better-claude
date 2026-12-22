@@ -61,6 +61,8 @@ Liste her zaman `/bc yardım` ile de çıkar. Proje sohbetlerindeki farklar tabl
 - `kaldır` yalnızca o Projeye eklenen skill'ler, `kapat` ve `aç` bunlar ve bağlayıcılar içindir. Hesaptaki eklentiler [Plugins sayfasından](https://claude.ai/customize/plugins) yönetilir.
 - `/bc bağlayıcı`, `/bc kapat vercel`, `/bc aç vercel`: hesabına bağlı Canva, Gmail, Vercel gibi bağlayıcıları yalnızca o Projede gizler. Hesap bağlantısı durur, diğer Projeler etkilenmez; değişiklik yeni işlerde geçerli olur. Aynı bağlayıcıyı iki hesapla bağladıysan ikisi birden kapanır; birini açık bırakmak istersen yaz.
 - `/bc rapor`, kapatılan bağlayıcıların istek başına yaklaşık yüzde kaç yer açtığını gösterir. Kısa cevap ve ajan kurallarının etkisi ile gerçek fatura burada ölçülemez.
+- `/bc kopyala`: bu Projedeki düzeni başka bir Projeye taşımak için yapıştırılacak satırları verir. Bağlayıcıları topluca da kapatabilirsin: `/bc kapat vercel, canva`.
+- İş çok uzayınca (yaklaşık 150 bin token) Claude bir kez, yeni mesajla devam etmenin daha ucuz olduğunu hatırlatır.
 - `/bc projelerim` yalnızca içinde bulunduğun Projeyi gösterir.
 - `/bc claudemd` yerine `/bc hafıza` var: Proje hafızası uzunsa kısaltma önerir.
 - `/bc durum`, `/bc kullanılmayan`, `kapat/aç … genel`, tuş ve sayaçlar çalışmaz.

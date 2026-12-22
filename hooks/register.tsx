@@ -10,7 +10,7 @@ import type { PlanAdimi } from './kayit'
 import { projeyiTani, turAciklamasi } from './tani'
 import { eksikIhtiyaclar } from './katalog'
 import { dokunulmazMi, eklentileriListele } from './ayar'
-import { baglayiciAyari, kapaliMi } from './baglayici'
+import { baglayiciAyari, kapaliMi, tanitimSil } from './baglayici'
 import type { BaglayiciAyari } from './baglayici'
 import { bildirimMetni, olcumHesapla, olcumKimligi, olcumYaz } from './bildirim'
 import { codeRaporu, izinAyarla, izinSorusu, projeRaporu } from './gonder'
@@ -503,6 +503,13 @@ export const register: Register = on => {
     return { isOffered: false }
   })
 
+  // Kapalı bağlayıcının tanıtım yazısı da her istekte yer kaplar; Proje sohbetinde çıkarılır.
+  on('prompt.attachment', async ($, e, next) => {
+    if (!e.text.includes('# MCP Server Instructions')) return next(e)
+    const text = tanitimSil(e.text, await (baglayicilar ??= baglayiciAyari($)))
+    return text === e.text ? next(e) : next({ ...e, text })
+  })
+
   on('session.measure', async ($, e, next) => {
     try {
       if ((await projeSohbetiMi($)) || !(await ozellikAcik($, 'sayac'))) return next(e)
@@ -533,6 +540,19 @@ export const register: Register = on => {
         if (pc && pc.isWarm === false && (u.context.tokens ?? 0) >= 60_000) {
           onbellekUyarildi = true
           $.ui.toast('Bu büyük sohbetin önbelleği dolmuş; devam etmek pahalı olabilir. Yeni sohbet + devir notu öneririm (mesajın gönderildi).')
+        }
+      }
+    } catch {
+      /* geç */
+    }
+    try {
+      // Proje sohbetinde bildirim görünmez; uzayan işte bir kez Claude'a hatırlat.
+      if (!uyarildi && !e.isMeta && (await projeSohbetiMi($))) {
+        const { tokens, window } = (await $.session.usage()).context
+        if (typeof tokens === 'number' && tokens >= esik(window)) {
+          uyarildi = true
+          const not = `better-claude: this thread now holds about ${Math.round(tokens / 1000)}k tokens and every message re-reads them. Do the request as usual. If more work is likely, end your reply with one short line, in the user's language, saying that a new message in the project chat (or "/bc devir" for a handover note) costs less.`
+          return next({ ...e, context: [...(e.context ?? []), not] })
         }
       }
     } catch {

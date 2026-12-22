@@ -9,7 +9,7 @@ import { tasarrufOlc } from './islemler'
 type $ = EngineInterface
 
 /** Raporların toplandığı Firebase projesi. Gizli değildir; koruma firebase/firestore.rules içindedir. */
-export const FIREBASE_PROJESI = ''
+export const FIREBASE_PROJESI = 'better-claude-rapor'
 const ARALIK_GUN = 7
 
 export type Rapor = {

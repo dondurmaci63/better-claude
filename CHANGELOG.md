@@ -3,6 +3,10 @@
 ## 1.6.0
 
 - Yeni: gönüllü otomatik rapor. Kapalı gelir, bir kez sorulur; `/bc rapor aç` ile açılır, `/bc rapor kapat` ile kapanır. Neyin gittiği README'de yazar.
+- Optimizasyon: Proje sohbetindeki `/bc` komutları parçalara ayrıldı; her komut yalnızca kendi yönergesini okur.
+- Optimizasyon: kapalı bağlayıcıların tanıtım yazıları da Claude'a gönderilmez.
+- Yeni: Proje sohbetinde iş çok uzayınca Claude bir kez, yeni mesajla devam etmenin daha ucuz olduğunu hatırlatır.
+- Yeni: `/bc kopyala` ve birden çok bağlayıcıyı tek komutla kapatma.
 
 ## 1.5.0
 

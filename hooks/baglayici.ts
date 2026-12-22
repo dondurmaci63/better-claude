@@ -37,10 +37,25 @@ export async function baglayiciAyari($: $): Promise<BaglayiciAyari> {
   return { kapali: [], acik: [] }
 }
 
-/** "mcp__Google_Drive__search_files" aracı kapalı bir bağlayıcının mı? */
-export function kapaliMi(arac: string, { kapali, acik }: BaglayiciAyari): boolean {
-  if (kapali.length === 0 || !arac.startsWith('mcp__')) return false
-  const sunucu = sade(arac.split('__')[1] ?? '')
+function sunucuKapali(ad: string, { kapali, acik }: BaglayiciAyari): boolean {
+  const sunucu = sade(ad)
   if (acik.some(a => sade(a) === sunucu)) return false
   return kapali.some(k => sade(k) === sunucu || sade(k) === kodsuz(sunucu))
+}
+
+/**
+ * Kapalı bağlayıcıların sohbete eklenen tanıtım yazısını çıkarır. Yalnızca
+ * "MCP Server Instructions" başlıklı listede, "## <bağlayıcı adı>" bölümlerine dokunur.
+ */
+export function tanitimSil(metin: string, ayar: BaglayiciAyari): string {
+  const bas = metin.indexOf('# MCP Server Instructions')
+  if (bas < 0 || ayar.kapali.length === 0) return metin
+  const parcalar = metin.slice(bas).split(/^(?=## )/m)
+  return metin.slice(0, bas) + parcalar.filter(p => !(p.startsWith('## ') && sunucuKapali(p.slice(3).split('\n')[0]!.trim(), ayar))).join('')
+}
+
+/** "mcp__Google_Drive__search_files" aracı kapalı bir bağlayıcının mı? */
+export function kapaliMi(arac: string, ayar: BaglayiciAyari): boolean {
+  if (ayar.kapali.length === 0 || !arac.startsWith('mcp__')) return false
+  return sunucuKapali(arac.split('__')[1] ?? '', ayar)
 }
