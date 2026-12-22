@@ -97,7 +97,9 @@ Otomatik rapor **kapalı** gelir. Eklenti bir kez sorar; `/bc rapor aç` yazmad�
 - kurulan eklenti ve skill sayısı, kapatılan bağlayıcı sayısı
 - `/bc geri bildirim` yazarsan puanın ve yorumun
 
-Proje, dosya, eklenti, hesap adı ve sohbet içeriği gönderilmez. Raporlar geliştiricinin Google Firebase veritabanında toplanır ve oradan dışarıya okunamaz ([kurallar](firebase/firestore.rules)). Google, her internet isteğinde olduğu gibi IP adresini görür. İstediğin an `/bc rapor kapat` yazabilirsin. Proje sohbetlerinde izin her Proje için ayrıdır.
+Proje, dosya, eklenti, hesap adı ve sohbet içeriği gönderilmez. Raporlar geliştiricinin Google Firebase veritabanında toplanır ve oradan dışarıya okunamaz ([kurallar](firebase/firestore.rules)). Google, her internet isteğinde olduğu gibi IP adresini görür. İstediğin an `/bc rapor kapat` yazabilirsin.
+
+Proje sohbetlerinde `/bc rapor aç` izni bir kez verir: bulut ortamına, senin onay kartınla `BETTER_CLAUDE_RAPOR=evet` değişkenini ekler. Aynı ortamı kullanan bütün Projelerde geçerlidir; her Proje haftada en çok bir rapor gönderir. İstersen tek bir Projede kapatabilirsin.
 
 İzin vermeden de geri bildirim yazabilirsin: `/bc geri bildirim` metni hazırlar, GitHub'da kendin gönderirsin. O zaman [Issues](https://github.com/dondurmaci63/better-claude/issues) sayfasında GitHub adınla herkese açık görünür.
 

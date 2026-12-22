@@ -1,5 +1,9 @@
 # Değişiklikler
 
+## 1.6.1
+
+- Değişti: Proje sohbetlerinde rapor izni artık her Projede ayrı değil, bir kez verilir ve aynı bulut ortamını kullanan bütün Projelerde geçerli olur. Tek bir Proje için kapatılabilir.
+
 ## 1.6.0
 
 - Yeni: gönüllü otomatik rapor. Kapalı gelir, bir kez sorulur; `/bc rapor aç` ile açılır, `/bc rapor kapat` ile kapanır. Neyin gittiği README'de yazar.

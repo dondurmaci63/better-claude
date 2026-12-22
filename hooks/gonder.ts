@@ -30,6 +30,14 @@ export const RAPOR_SORUSU =
 
 type Izin = { izin?: 'evet' | 'hayir'; son?: string; bekleyen?: { puan?: number; yorum?: string } }
 
+/**
+ * Bulut ortamındaki değişken (evet | hayir): aynı ortamı kullanan bütün Projelerde geçerli tek izin.
+ * Kullanıcı onay kartıyla ekler; Projenin ya da bilgisayarın kendi ayarı varsa o önce gelir.
+ */
+async function ortakIzin($: $): Promise<string | undefined> {
+  return $.env.get('BETTER_CLAUDE_RAPOR')
+}
+
 const PROJE_IZIN = `${ustKlasor(BAGLAYICI_DOSYASI)}/rapor.json`
 
 /** Firestore'un beklediği biçim. */
@@ -66,7 +74,7 @@ export async function izinAyarla($: $, acik: boolean): Promise<string> {
 export async function izinSorusu($: $): Promise<string> {
   if (!FIREBASE_PROJESI) return ''
   const d = await durumOku($)
-  if (d.raporIzni || d.raporSoruldu) return ''
+  if (d.raporIzni || d.raporSoruldu || (await ortakIzin($))) return ''
   await durumGuncelle($, x => void (x.raporSoruldu = simdi()))
   return RAPOR_SORUSU
 }
@@ -74,7 +82,7 @@ export async function izinSorusu($: $): Promise<string> {
 /** Haftalık rapor ya da kullanıcının yazdığı geri bildirim. İzin yoksa göndermez. */
 export async function codeRaporu($: $, proje: string, bildirim?: { puan?: number; yorum?: string }): Promise<boolean> {
   const d = await durumOku($)
-  if (d.raporIzni !== 'evet' || (!bildirim && gunFarki(d.sonRapor) < ARALIK_GUN)) return false
+  if ((d.raporIzni ?? (await ortakIzin($))) !== 'evet' || (!bildirim && gunFarki(d.sonRapor) < ARALIK_GUN)) return false
   const o = await tasarrufOlc($, proje)
   // Ölçüm yokken boş haftalık rapor yollama.
   if (!bildirim && o.yuzde === undefined) return false
@@ -90,9 +98,10 @@ export async function codeRaporu($: $, proje: string, bildirim?: { puan?: number
 // ---- Proje sohbeti: izni ve bekleyen geri bildirimi `projem` skill'i rapor.json'a yazar ----
 
 export async function projeRaporu($: $): Promise<boolean> {
-  if (!FIREBASE_PROJESI || !(await projeSohbetiMi($)) || !(await $.fs.exists(PROJE_IZIN))) return false
-  const z = JSON.parse(await $.fs.read(PROJE_IZIN)) as Izin
-  if (z?.izin !== 'evet' || (!z.bekleyen && gunFarki(z.son) < ARALIK_GUN)) return false
+  if (!FIREBASE_PROJESI || !(await projeSohbetiMi($))) return false
+  const z = ((await $.fs.exists(PROJE_IZIN)) ? JSON.parse(await $.fs.read(PROJE_IZIN)) ?? {} : {}) as Izin
+  const izin = z.izin === 'evet' || z.izin === 'hayir' ? z.izin : await ortakIzin($)
+  if (izin !== 'evet' || (!z.bekleyen && gunFarki(z.son) < ARALIK_GUN)) return false
   const kok = ustKlasor(BAGLAYICI_DOSYASI)
   const listele = async (ad: string) => ((await $.fs.exists(`${kok}/${ad}`)) ? $.fs.list(`${kok}/${ad}`) : [])
   const yuzdeler: number[] = []
@@ -102,7 +111,7 @@ export async function projeRaporu($: $): Promise<boolean> {
   }
   if (!z.bekleyen && yuzdeler.length === 0) return false
   // Önce işaretle: aynı anda biten iki iş aynı raporu iki kez yollamasın.
-  await $.fs.write(PROJE_IZIN, JSON.stringify({ izin: 'evet', son: z.bekleyen ? z.son : simdi() }))
+  await $.fs.write(PROJE_IZIN, JSON.stringify({ izin: z.izin, son: z.bekleyen ? z.son : simdi() }))
   const oldu = await yolla($, {
     surum: await surum($), yer: 'proje', tur: z.bekleyen ? 'bildirim' : 'otomatik', olcum: yuzdeler.length,
     yuzde: yuzdeler.length ? Math.round((yuzdeler.reduce((a, b) => a + b, 0) / yuzdeler.length) * 10) / 10 : undefined,

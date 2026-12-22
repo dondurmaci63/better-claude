@@ -46,7 +46,7 @@ TOKEN
 DİĞER
 /bc güncelle: yeni sürüm var mı bak
 /bc geri bildirim: geliştiriciye puanını ve yorumunu ilet
-/bc rapor aç: gönüllü otomatik raporu aç (kapatmak için: rapor kapat)
+/bc rapor aç: gönüllü otomatik raporu bütün Projelerde aç (kapatmak için: rapor kapat)
 /bc yardım: bu liste
 
 Normal cümle de olur: /bc bu projeye PDF okuyan bir şey bul
@@ -60,7 +60,7 @@ Normal cümle de olur: /bc bu projeye PDF okuyan bir şey bul
 | bağlayıcı, kopyala, bir bağlayıcıyı kapat/aç | `${CLAUDE_SKILL_DIR}/baglayici.md` |
 | rapor, rapor aç/kapat, geri bildirim | `${CLAUDE_SKILL_DIR}/rapor.md` |
 
-`/bc` ya da `/bc başla` bitince `DEPO/rapor.json` yoksa `rapor.md` içindeki **rapor sorusu**nu sor.
+`/bc` ya da `/bc başla` bitince `DEPO/rapor.json` yoksa ve `BETTER_CLAUDE_RAPOR` tanımlı değilse `rapor.md` içindeki **rapor sorusu**nu sor.
 
 - **yeniden analiz et**: Analiz'i kayıttaki sonuca bakmadan yap. **GitHub bağlantısı**: Bul'un 3. adımından başla.
 - **plan**: Bekleyen listesini göster. **iptal**: listeyi boşalt. **reddet N**: öneriyi Bekleyen'den Reddedilenler'e taşı.
