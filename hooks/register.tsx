@@ -10,7 +10,8 @@ import type { PlanAdimi } from './kayit'
 import { projeyiTani, turAciklamasi } from './tani'
 import { eksikIhtiyaclar } from './katalog'
 import { dokunulmazMi, eklentileriListele } from './ayar'
-import { kapaliBaglayicilar, kapaliMi } from './baglayici'
+import { baglayiciAyari, kapaliMi } from './baglayici'
+import type { BaglayiciAyari } from './baglayici'
 import { acilisKontrolu, guncelle } from './guncelleme'
 import {
   analizEt, aylikKontrol, eskiDevirNotlariniSil, geriAl, istekleAra, kullanilmayanlar, oneriMetni,
@@ -356,7 +357,7 @@ export const register: Register = on => {
   let uyarildi = false
   let onbellekUyarildi = false
   // Sohbet boyunca aynı kalır (değişirse önbellek bozulur); değişiklik yeni işte geçerli olur.
-  let kapaliListe: Promise<string[]> | null = null
+  let baglayicilar: Promise<BaglayiciAyari> | null = null
   // Ajan kuralları (tur başına)
   let turAjan = 0
   let fazlaOnay = false
@@ -476,14 +477,14 @@ export const register: Register = on => {
     const r = await next(e)
     let text = SABIT_TALIMAT
     if (await projeSohbetiMi($)) {
-      const k = await (kapaliListe ??= kapaliBaglayicilar($))
-      text = PROJE_TALIMATI + (k.length ? ` Connectors the user turned off for this Project (do not use or offer to connect; "/bc aç <name>" turns one back on): ${k.join(', ')}.` : '')
+      const { kapali, acik } = await (baglayicilar ??= baglayiciAyari($))
+      text = PROJE_TALIMATI + (kapali.length ? ` Connectors the user turned off for this Project (do not use or offer to connect; "/bc aç <name>" turns one back on): ${kapali.join(', ')}.${acik.length ? ` Still on: ${acik.join(', ')}.` : ''}` : '')
     }
     return { sections: [...r.sections, { id: `${MOD}:kurallar`, text, scope: 'session' as const }] }
   })
 
   // Bu Projede kapatılan bağlayıcıların araçları Claude'a hiç gösterilmez.
-  on('tool.offer', async ($, e, next) => (kapaliMi(e.tool, await (kapaliListe ??= kapaliBaglayicilar($))) ? { isOffered: false } : next(e)))
+  on('tool.offer', async ($, e, next) => (kapaliMi(e.tool, await (baglayicilar ??= baglayiciAyari($))) ? { isOffered: false } : next(e)))
 
   on('session.measure', async ($, e, next) => {
     try {

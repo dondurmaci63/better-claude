@@ -1,5 +1,9 @@
 # Değişiklikler
 
+## 1.4.1
+
+- Düzeltme: aynı bağlayıcı iki hesapla bağlıysa kapatınca ikinci hesap açık kalıyordu. Artık ikisi birden kapanır; istenirse biri açık bırakılabilir.
+
 ## 1.4.0
 
 - Yeni: `/bc başla`. Projeyi baştan sona hazırlar: gereken skill'leri bulur, gerekmeyen bağlayıcı ve eklentileri kapatmayı önerir, tasarruf önerilerini ekler ve hepsini tek onaya sunar.

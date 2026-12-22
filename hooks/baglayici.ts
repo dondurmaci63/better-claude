@@ -5,29 +5,42 @@ import { projeSohbetiMi } from './ortak'
 
 type $ = EngineInterface
 
-/** `projem` skill'i bu dosyayı yazar: { "kapali": ["Vercel", "Canva"] } */
+/**
+ * `projem` skill'i bu dosyayı yazar: { "kapali": ["Vercel", "Google Drive"], "acik": ["Google Drive 1a2b3c4d"] }
+ * "kapali" bir bağlayıcının bütün hesaplarını kapatır; "acik" içinden bir hesabı açık bırakır.
+ */
 export const BAGLAYICI_DOSYASI = '/mnt/project-files/projem/baglayicilar.json'
 
+export type BaglayiciAyari = { kapali: string[]; acik: string[] }
+
 const sade = (ad: string) => ad.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^claude_ai_/, '')
+/** Aynı bağlayıcı ikinci hesapla eklenince adının sonuna 8 haneli bir kod gelir; kodsuz adı verir. */
+const kodsuz = (sadeAd: string) => sadeAd.replace(/_[0-9a-f]{8}$/, '')
 
 /** Proje sohbetinin çalışması için gerekenler; dosyada yazsa bile gizlenmez. */
 const DOKUNULMAZ = new Set(['hearthbot', 'memory', 'claude_code_remote', 'remote_devices', 'claude_artifacts', 'better_claude'])
 
-/** Bu Projede kapalı bağlayıcılar. Dosya yoksa ya da bozuksa hiçbir şey gizlenmez. */
-export async function kapaliBaglayicilar($: $): Promise<string[]> {
-  try {
-    if (!(await projeSohbetiMi($)) || !(await $.fs.exists(BAGLAYICI_DOSYASI))) return []
-    const { kapali } = JSON.parse(await $.fs.read(BAGLAYICI_DOSYASI)) as { kapali?: unknown }
-    if (!Array.isArray(kapali)) return []
-    return kapali.filter((x): x is string => typeof x === 'string' && /^[\w .-]{1,60}$/.test(x) && !DOKUNULMAZ.has(sade(x)))
-  } catch {
-    return []
-  }
+function adlar(x: unknown): string[] {
+  return Array.isArray(x) ? x.filter((a): a is string => typeof a === 'string' && /^[\w .-]{1,60}$/.test(a) && !DOKUNULMAZ.has(kodsuz(sade(a)))) : []
 }
 
-/** "mcp__Google_Drive__search_files" aracı kapalı listedeki bir bağlayıcının mı? */
-export function kapaliMi(arac: string, kapali: string[]): boolean {
+/** Bu Projenin bağlayıcı ayarı. Dosya yoksa ya da bozuksa hiçbir şey gizlenmez. */
+export async function baglayiciAyari($: $): Promise<BaglayiciAyari> {
+  try {
+    if ((await projeSohbetiMi($)) && (await $.fs.exists(BAGLAYICI_DOSYASI))) {
+      const d = JSON.parse(await $.fs.read(BAGLAYICI_DOSYASI)) as { kapali?: unknown; acik?: unknown }
+      return { kapali: adlar(d.kapali), acik: adlar(d.acik) }
+    }
+  } catch {
+    /* okunamadı: hiçbir şey gizleme */
+  }
+  return { kapali: [], acik: [] }
+}
+
+/** "mcp__Google_Drive__search_files" aracı kapalı bir bağlayıcının mı? */
+export function kapaliMi(arac: string, { kapali, acik }: BaglayiciAyari): boolean {
   if (kapali.length === 0 || !arac.startsWith('mcp__')) return false
   const sunucu = sade(arac.split('__')[1] ?? '')
-  return kapali.some(k => sade(k) === sunucu)
+  if (acik.some(a => sade(a) === sunucu)) return false
+  return kapali.some(k => sade(k) === sunucu || sade(k) === kodsuz(sunucu))
 }
