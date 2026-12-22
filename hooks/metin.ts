@@ -2,6 +2,7 @@
 export const YARDIM = `Komutlar (hepsi /bc ile başlar):
 
 PROJE
+/bc başla — ilk kurulum: eksikleri ve kullanılmayanları bul, tek listede sun
 /bc — projeyi analiz et, eksik varsa öner
 /bc yeniden analiz et — kayıtlı sonucu kullanmadan baştan bak
 /bc bul <ihtiyaç> — eklenti ya da skill ara (örnek: bul pdf)

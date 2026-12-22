@@ -1,6 +1,6 @@
 ---
 name: projem
-description: Better-Claude'un Proje sohbeti komutları. "/bc" ile başlayan her mesajda (/bc, /bc yardım, /bc bul ...) ve "projemi analiz et", "bu projeye ... bul", "eklediklerini göster/kapat/kaldır", "bu projede Canva/Vercel kapat", "devir notu" denince kullan.
+description: Better-Claude'un Proje sohbeti komutları. "/bc" ile başlayan her mesajda (/bc, /bc yardım, /bc bul ...) ve "projemi hazırla/analiz et", "bu projeye ... bul", "eklediklerini göster/kapat/kaldır", "bu projede Canva/Vercel kapat", "devir notu" denince kullan.
 argument-hint: "[yardım | bul <ihtiyaç> | onayla | projelerim | kapat <ad> | devir | ...]"
 ---
 
@@ -18,6 +18,7 @@ DEPO = `/mnt/project-files/projem/`: `skills/<ad>/`, `yedek/`, `baglayicilar.jso
 
 ```
 PROJE
+/bc başla: Projeyi baştan sona hazırla (analiz, skill, bağlayıcı, tasarruf), tek onayla
 /bc: projeyi analiz et, eksik varsa öner
 /bc yeniden analiz et: kayda bakmadan baştan bak
 /bc bul <ihtiyaç>: skill ara (örnek: /bc bul pdf)
@@ -48,6 +49,7 @@ DİĞER
 Normal cümle de olur: /bc bu projeye PDF okuyan bir şey bul
 ```
 
+- **başla**: aşağıdaki **Başla** bölümü.
 - **yeniden analiz et**: Analiz'i kayıttaki sonuca bakmadan yap.
 - **GitHub bağlantısı**: Bul'un 3. adımından başla.
 - **plan**: Bekleyen listesini göster. **iptal**: listeyi boşalt. **reddet N**: öneriyi Bekleyen'den Reddedilenler'e taşı.
@@ -62,6 +64,17 @@ Normal cümle de olur: /bc bu projeye PDF okuyan bir şey bul
 - **güncelle**: kurulu sürüm `${CLAUDE_PLUGIN_ROOT}/.claude-plugin/plugin.json`, son sürüm `https://raw.githubusercontent.com/dondurmaci63/better-claude/main/.claude-plugin/plugin.json` içindeki `version`. Yenisi varsa: claude.ai/customize/plugins sayfasında Better-Claude mağazası için "Check for updates", sonra yeni mesaj. Eklenen skill'lerin deposunda yeni commit varsa haber ver, onaysız güncelleme.
 - **durum, kullanılmayan, kapat/aç ... genel**: Proje sohbetinde yapılamaz (sayaçlara, kullanım kaydına ve hesap ayarına erişim yok). Bunu tek cümleyle söyle, `genel` ya da `devir`i öner.
 - Başka bir cümle: en yakın komutu uygula.
+
+## Başla
+Kullanıcı Projeyi bir kez kurup unutmak istiyor. Soruları biriktirme, en iyi seçimi kendin yap ve hepsini **tek listede, tek onayla** sun.
+1. Analiz'in 1-2. adımlarıyla Projeyi baştan tanı. Amacı hiçbir yerden anlaşılmıyorsa yalnızca bunu sor. Daha önce kurulduysa yalnızca yeni farkları sun.
+2. **Eksik skill**: en çok 3 ihtiyaç için Bul'un 1-6. adımlarını yap (ayrı onay isteme).
+3. **Gerekmeyen bağlayıcı**: **bağlayıcı** komutundaki gibi, kapatılacakları nedeniyle seç. Emin olmadığını açık bırak ve belirt.
+4. **Eksik bağlayıcı ya da eklenti**: yalnızca Projenin açıkça ihtiyacı varsa `SearchMcpRegistry` ve `SearchPlugins` ile ara, en çok 2 öner. Bunlar hesabın tamamına eklenir ve kullanıcının kendi tıklaması gerekir; listede ayrı göster.
+5. **Tasarruf**: hafıza indeksinde eskimiş ya da tekrar eden satır varsa kısaltma öner (**hafıza**). Kısa okuma, kısa cevap ve ajan sınırı kuralları eklentiyle her işte zaten açık; hafızaya yeniden yazma.
+6. Hepsini Bekleyen'e numaralı yaz ve kısa listeyi göster: Eklenecek · Kapatılacak · Kısaltılacak · Senin tıklaman gerekenler. Resmi depo dışındaki her skill'in kaynağını ve inceleme sonucunu yaz. Tek onay iste: "Hepsini uygula" / "Bazılarını seçeyim" / "Vazgeç". Yapılacak bir şey yoksa "Projen hazır" de ve bitir.
+7. Onaydan sonra 2, 3 ve 5'i uygula, her birini yeniden okuyup doğrula. Biri başarısızsa diğerlerine devam et ve söyle. Hesaba eklenecekler için `SuggestConnectors` ya da `SuggestPluginInstall` kartını göster.
+8. `kayit.md`ye yaz, en çok 6 satırlık sonuç ver. "Yeni işlerde geçerli, geri almak için `/bc geri al`" de. **Başla** tek değişiklik sayılır: geri al hepsini geri alır.
 
 ## Analiz (varsayılan)
 1. `kayit.md` varsa oku. Proje değişmediyse kayıttaki sonucu söyle, yeniden tarama yapma.

@@ -29,6 +29,7 @@ Liste her zaman `/bc yardım` ile de çıkar. Proje sohbetlerindeki farklar tabl
 
 | Komut | Ne yapar |
 | :- | :- |
+| `/bc başla` | İlk kurulum: Projeyi tanır, eksikleri ve gerekmeyenleri bulur, tek listede onayına sunar |
 | `/bc` | Projeyi analiz eder, eksik varsa önerir |
 | `/bc yeniden analiz et` | Kayıtlı sonucu kullanmadan baştan bakar |
 | `/bc bul pdf` | Eklenti ya da skill arar |
@@ -53,6 +54,7 @@ Liste her zaman `/bc yardım` ile de çıkar. Proje sohbetlerindeki farklar tabl
 
 **Proje sohbetlerinde** komutların çoğu çalışır, farklar şunlar:
 
+- `/bc başla` skill'leri, gerekmeyen bağlayıcıları ve uzun hafızayı birlikte ele alır; tek onayla uygular.
 - Yalnızca skill eklenebilir; claude.ai tek bir Projeye eklenti kurmaya izin vermez.
 - `kaldır` yalnızca o Projeye eklenen skill'ler, `kapat` ve `aç` bunlar ve bağlayıcılar içindir. Hesaptaki eklentiler [Plugins sayfasından](https://claude.ai/customize/plugins) yönetilir.
 - `/bc bağlayıcı`, `/bc kapat vercel`, `/bc aç vercel`: hesabına bağlı Canva, Gmail, Vercel gibi bağlayıcıları yalnızca o Projede gizler. Hesap bağlantısı durur, diğer Projeler etkilenmez; değişiklik yeni işlerde geçerli olur.

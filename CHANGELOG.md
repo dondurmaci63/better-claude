@@ -1,5 +1,9 @@
 # Değişiklikler
 
+## 1.4.0
+
+- Yeni: `/bc başla`. Projeyi baştan sona hazırlar: gereken skill'leri bulur, gerekmeyen bağlayıcı ve eklentileri kapatmayı önerir, tasarruf önerilerini ekler ve hepsini tek onaya sunar.
+
 ## 1.3.0
 
 - Yeni: bağlayıcıları (Canva, Gmail, Vercel…) Projeye özel kapatma: `/bc bağlayıcı`, `/bc kapat <ad>`, `/bc aç <ad>`. Kapalı olanın araçları o Projede Claude'a gösterilmez, hesap bağlantısı durur.

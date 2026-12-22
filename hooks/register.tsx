@@ -149,6 +149,27 @@ async function kullanilmayanPlani($: $, proje: string): Promise<string> {
   return planiYaz($, proje, plan, 'Kullanmadıkların (sadece bu proje etkilenir):')
 }
 
+/** "/bc başla": baştan analiz eder, eksikleri ve kullanılmayanları tek planda toplar. Hiçbir şey uygulamaz. */
+async function basla($: $, proje: string): Promise<string> {
+  const r = await analizEt($, proje, true)
+  const kurulacak = (await projeOku($, proje)).bekleyenPlan
+  // kullanilmayanPlani kapatılacak bir şey bulursa bekleyen planın yerine yazar; ikisini birleştir.
+  const kullanim = await kullanilmayanPlani($, proje).catch(() => '')
+  const kapatilacak = (await projeOku($, proje)).bekleyenPlan.filter(a => a.islem === 'kapat' || a.islem === 'mcp-kapat')
+  const plan = [...kurulacak.filter(a => a.islem === 'kur'), ...kapatilacak]
+  await projeGuncelle($, proje, p => void (p.bekleyenPlan = plan))
+  const { claudeMdSatir } = await projeyiTani($, proje)
+  return [
+    r.metin,
+    ...r.oneriler.map(oneriMetni),
+    plan.length ? `${planMetni(plan)}\nHepsini tek seferde onaylamak için: /bc onayla` : kullanim,
+    claudeMdSatir > 200 ? `CLAUDE.md ${claudeMdSatir} satır, her mesajda okunuyor. Kısaltma önerisi için: /bc claudemd` : '',
+    'Kısa okuma, kısa cevap ve ajan sınırı ayarları zaten açık; ayrıca bir şey yapman gerekmiyor.',
+  ]
+    .filter(Boolean)
+    .join('\n\n')
+}
+
 const NOT_ISTEGI =
   'Write a short handover note in Turkish for continuing this work in a new chat. Max 12 lines, exactly these headings: ' +
   'Amaç, Son durum, Kararlar, Sıradaki adım. Never include passwords, tokens, keys or secrets. Answer with the note only, no tools.'
@@ -254,6 +275,7 @@ async function komutCalistir($: $, proje: string, args: string): Promise<{ text:
         .join('\n\n'),
     }
   }
+  if (/^ba[şs]la(t|ngıç)?$/.test(m)) return { text: await basla($, proje) }
   if (/^(projelerim|projelerimi göster|projeler)/.test(m)) return { text: await projelerimMetni($) }
   if (/^(onayla|evet|kur|uygula)$/.test(m)) return { text: await planiUygula($, proje) }
   if (/^(iptal|vazgeç|vazgec)$/.test(m)) {
