@@ -1,6 +1,6 @@
 // Tuşların ve komutların yaptığı işler. Hepsi yapay zekâ kullanmaz.
 import type { EngineInterface } from 'claude-code'
-import { bulutMu, birlestir, gunFarki, hataMetni, jsonOku, simdi, varMi, veriKlasoru, BozukDosya } from './ortak'
+import { bulutMu, birlestir, gunFarki, hataMetni, simdi, varMi, veriKlasoru, BozukDosya } from './ortak'
 import { durumGuncelle, durumOku, genelGuncelle, kayitlariOku, kullanimOku, projeGuncelle, projeOku } from './kayit'
 import type { Degisiklik, Kurulan, Oneri, PlanAdimi, ProjeKaydi } from './kayit'
 import { projeyiTani, turAciklamasi } from './tani'
@@ -381,8 +381,4 @@ export async function eskiDevirNotlariniSil($: $): Promise<void> {
   } catch {
     /* klasör yok */
   }
-}
-
-export async function ayarlarBozukMu($: $, yol: string): Promise<boolean> {
-  return (await jsonOku($, yol)).durum === 'bozuk'
 }

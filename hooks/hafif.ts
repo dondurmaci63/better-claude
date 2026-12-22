@@ -1,5 +1,5 @@
 // Hafif çalışma (yalnızca Proje sohbeti): her istekte yeniden okunan sabit yükü ve uzun çıktıları küçültür.
-// Hiçbir araç ya da skill kaldırılmaz; tanımı gerektiğinde yüklenir. Kapatmak için: /bc hafif kapat
+// Hiçbir araç ya da skill kaldırılmaz; tanımı gerektiğinde yüklenir. Kapatmak için: /bc kapat hafif
 
 /** Seyrek kullanılan, tanımı uzun araçlar: Claude gerek duyunca ToolSearch ile yükler. */
 const SEYREK_SUNUCU = new Set(['claude-artifacts', 'remote-devices', 'Claude_Docs'])

@@ -43,7 +43,7 @@ export function olcumKimligi(): string {
   return `${bugun()}-${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`
 }
 
-/** "/bc geri bildirim [1-5] [yorum]": raporu gösterir. Proje adı, yol, eklenti adı ve hesap bilgisi eklenmez. */
+/** "/bc yorum [1-5] [yorum]": raporu gösterir. Proje adı, yol, eklenti adı ve hesap bilgisi eklenmez. */
 export async function bildirimMetni($: $, proje: string, girdi: string): Promise<string> {
   const x = /^([1-5])(?:\s*\/\s*5)?(?=\s|$)\s*([\s\S]*)$/.exec(girdi.trim())
   const puan = x ? `${x[1]}/5` : ''

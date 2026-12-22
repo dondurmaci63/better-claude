@@ -55,7 +55,7 @@ export const RAPOR_SORUSU =
   '• hangi /bc komutunun kaç kez kullanıldığı ve hata türleri\n' +
   '• raporlarını yan yana getiren rastgele bir kimlik\n' +
   'Geri bildirim yazarsan puanın ve yorumun da gider. Komuttan sonra yazdıkların, sohbet, dosya, proje, eklenti ve hesap adı gitmez.\n' +
-  'Açmak için: /bc rapor aç · İstediğin an kapatmak için: /bc rapor kapat'
+  'Açmak için: /bc aç rapor · İstediğin an kapatmak için: /bc kapat rapor'
 
 type Izin = { izin?: string; grup?: string; proje?: string; gunluk?: string; kapsam?: string; bekleyen?: { puan?: number; yorum?: string } }
 
@@ -115,7 +115,7 @@ export async function izinAyarla($: $, acik: boolean): Promise<string> {
     d.raporIzni = acik ? 'detayli' : 'hayir'
     d.gunlukSoruldu ??= simdi()
   })
-  return acik ? '✅ Günlük rapor açık. Teşekkürler! Kapatmak için: /bc rapor kapat' : '✅ Otomatik rapor kapalı; hiçbir şey gönderilmez.'
+  return acik ? '✅ Günlük rapor açık. Teşekkürler! Kapatmak için: /bc kapat rapor' : '✅ Otomatik rapor kapalı; hiçbir şey gönderilmez.'
 }
 
 /** Soruyu her kullanıcıya bir kez gösterir. 1.6'da "evet" diyene de sorulur: yeni rapor daha sık ve ayrıntılı. */

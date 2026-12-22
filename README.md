@@ -29,44 +29,37 @@ Liste her zaman `/bc yardım` ile de çıkar. Proje sohbetlerindeki farklar tabl
 
 | Komut | Ne yapar |
 | :- | :- |
-| `/bc başla` | İlk kurulum: Projeyi tanır, eksikleri ve gerekmeyenleri bulur, tek listede onayına sunar |
-| `/bc` | Projeyi analiz eder, eksik varsa önerir |
-| `/bc yeniden analiz et` | Kayıtlı sonucu kullanmadan baştan bakar |
-| `/bc bul pdf` | Eklenti ya da skill arar |
-| `/bc <GitHub bağlantısı>` | Verdiğin bağlantıyı inceler |
-| `/bc plan` | Onay bekleyen değişiklikleri gösterir |
-| `/bc onayla` | Bekleyen değişiklikleri uygular |
-| `/bc iptal` | Bekleyenlerden vazgeçer |
-| `/bc reddet 1` | O öneriyi bir daha göstermez |
-| `/bc projelerim` | Projelerini ve kurulanları gösterir |
-| `/bc genel` | Bütün projelerde geçerli eklentileri gösterir |
-| `/bc kapat <ad>` | Bu projede kapatır; sonuna `genel` yazarsan hepsinde |
-| `/bc aç <ad>` | Bu projede açar; sonuna `genel` yazarsan hepsinde |
-| `/bc kaldır <ad>` | Bu projeden kaldırır |
-| `/bc kullanılmayan` | İki haftadır kullanmadıklarını bulur |
-| `/bc geri al` | Son değişikliği geri alır |
-| `/bc durum` | Sohbet doluluğunu ve kalan limiti gösterir |
-| `/bc rapor` | Önce/sonra token karşılaştırması (tahmini) |
-| `/bc devir` | Yeni sohbete geçmek için kısa not hazırlar (token harcar) |
-| `/bc claudemd` | CLAUDE.md uzunsa kısaltma önerir (token harcar) |
-| `/bc güncelle` | Yeni sürüm varsa kurar ya da nasıl kurulacağını söyler |
-| `/bc geri bildirim 4 yorumun` | Geliştiriciye puanını ve yorumunu iletir |
-| `/bc rapor aç` | Gönüllü günlük raporu açar; `/bc rapor kapat` kapatır |
-| `/bc yardım` | Bu listeyi gösterir |
+| `/bc` | projene bak, eksikleri ve gereksizleri tek listede öner |
+| `/bc bul <istek>` | skill ya da eklenti ara (istek serbest yazı ya da GitHub bağlantısı) |
+| `/bc incele <ne>` | kod, ekran, harita, hafıza ya da serbest yazı |
+| `/bc onayla` | önerileri uygula (yalnızca biri: onayla 1) |
+| `/bc iptal` | önerilerden vazgeç (bir daha gösterme: iptal 1) |
+| `/bc liste` | eklenenler, kapalılar ve bekleyenler |
+| `/bc aç <ad>` | skill, bağlayıcı, hafif ya da rapor |
+| `/bc kapat <ad>` | aynısını kapat (birden çok ad olur: kapat vercel, canva) |
+| `/bc sil <ad>` | ekleneni bu projeden sil |
+| `/bc geri` | son değişikliği geri al |
+| `/bc devir` | yeni sohbete geçmek için kısa not |
+| `/bc rapor` | ne kadar tasarruf var |
+| `/bc güncelle` | yeni sürüm var mı bak |
+| `/bc yorum <yazı>` | geliştiriciye puan ve yorum ilet |
+| `/bc yardım` | bu liste |
+
+1.7.0 öncesindeki uzun komutlar (`/bc başla`, `/bc geri al`, `/bc rapor aç`...) da çalışır. Code'da ayrıca `/bc kapat kullanılmayan`, `/bc liste genel` ve sonuna `genel` ekleyerek bütün projelerde açma/kapatma vardır.
 
 **Proje sohbetlerinde** komutların çoğu çalışır, farklar şunlar:
 
-- **Hafif çalışma** kendiliğinden açıktır: seyrek kullanılan araçların tanımı gerektiğinde yüklenir, skill listesi kısaltılır, 16.000 karakteri aşan çıktıların ortası çıkarılır (baş, son ve hata satırları kalır). Bir şey eksik gelirse `/bc hafif kapat` ile o Projede kapatabilirsin.
-- `/bc başla` skill'leri, gerekmeyen bağlayıcıları ve uzun hafızayı birlikte ele alır; tek onayla uygular.
+- **Hafif çalışma** kendiliğinden açıktır: seyrek kullanılan araçların tanımı gerektiğinde yüklenir, skill listesi kısaltılır, 16.000 karakteri aşan çıktıların ortası çıkarılır (baş, son ve hata satırları kalır). Bir şey eksik gelirse `/bc kapat hafif` ile o Projede kapatabilirsin.
+- İlk `/bc` skill'leri, gerekmeyen bağlayıcıları ve uzun hafızayı birlikte ele alır; tek onayla uygular.
 - Yalnızca skill eklenebilir; claude.ai tek bir Projeye eklenti kurmaya izin vermez.
-- `kaldır` yalnızca o Projeye eklenen skill'ler, `kapat` ve `aç` bunlar ve bağlayıcılar içindir. Hesaptaki eklentiler [Plugins sayfasından](https://claude.ai/customize/plugins) yönetilir.
-- `/bc bağlayıcı`, `/bc kapat vercel`, `/bc aç vercel`: hesabına bağlı Canva, Gmail, Vercel gibi bağlayıcıları yalnızca o Projede gizler. Hesap bağlantısı durur, diğer Projeler etkilenmez; değişiklik yeni işlerde geçerli olur. Aynı bağlayıcıyı iki hesapla bağladıysan ikisi birden kapanır; birini açık bırakmak istersen yaz.
+- `sil` yalnızca o Projeye eklenen skill'ler, `kapat` ve `aç` bunlar ve bağlayıcılar içindir. Hesaptaki eklentiler [Plugins sayfasından](https://claude.ai/customize/plugins) yönetilir.
+- `/bc kapat`, `/bc kapat vercel`, `/bc aç vercel`: hesabına bağlı Canva, Gmail, Vercel gibi bağlayıcıları yalnızca o Projede gizler. Hesap bağlantısı durur, diğer Projeler etkilenmez; değişiklik yeni işlerde geçerli olur. Aynı bağlayıcıyı iki hesapla bağladıysan ikisi birden kapanır; birini açık bırakmak istersen yaz.
 - `/bc rapor`, kapatılan bağlayıcıların istek başına yaklaşık yüzde kaç yer açtığını gösterir. Kısa cevap ve ajan kurallarının etkisi ile gerçek fatura burada ölçülemez.
-- `/bc kopyala`: bu Projedeki düzeni başka bir Projeye taşımak için yapıştırılacak satırları verir. Bağlayıcıları topluca da kapatabilirsin: `/bc kapat vercel, canva`.
+- `/bc devir proje`: bu Projedeki düzeni başka bir Projeye taşımak için yapıştırılacak satırları verir. Bağlayıcıları topluca da kapatabilirsin: `/bc kapat vercel, canva`.
 - İş çok uzayınca (yaklaşık 150 bin token) Claude bir kez, yeni mesajla devam etmenin daha ucuz olduğunu hatırlatır.
-- `/bc projelerim` yalnızca içinde bulunduğun Projeyi gösterir.
-- `/bc claudemd` yerine `/bc hafıza` var: Proje hafızası uzunsa kısaltma önerir.
-- `/bc durum`, `/bc kullanılmayan`, `kapat/aç … genel`, tuş ve sayaçlar çalışmaz.
+- `/bc liste` yalnızca içinde bulunduğun Projeyi gösterir.
+- `/bc incele hafıza`: Proje hafızası uzunsa kısaltma önerir.
+- `/bc kapat kullanılmayan`, `kapat/aç … genel`, tuş ve sayaçlar çalışmaz.
 - Komutları Claude cevapladığı için her biri az da olsa token harcar.
 
 **Bulut oturumlarında** commit edilmeyen değişiklikler sonraki oturuma taşınmaz; kurulan skill'in kalması için `.claude/skills` klasörünü commit et.
@@ -91,7 +84,7 @@ Proje sohbetlerinde tasarruf tahmini, kullanılan `/bc` komutları ve hata türl
 
 ### Geri bildirim ve otomatik rapor
 
-Otomatik rapor **kapalı** gelir. Eklenti bir kez sorar; `/bc rapor aç` yazmadıkça hiçbir rapor gönderilmez. Açarsan günde bir kez, Claude'u o gün ilk kullandığında şunlar gider:
+Otomatik rapor **kapalı** gelir. Eklenti bir kez sorar; `/bc aç rapor` yazmadıkça hiçbir rapor gönderilmez. Açarsan günde bir kez, Claude'u o gün ilk kullandığında şunlar gider:
 
 - gün, eklenti ve Claude Code sürümü, kullanıldığı yer (Proje sohbeti ya da Code)
 - tahmini tasarruf yüzdesi, kaç ölçüme dayandığı, ortalama token
@@ -99,13 +92,13 @@ Otomatik rapor **kapalı** gelir. Eklenti bir kez sorar; `/bc rapor aç` yazmad�
 - hangi `/bc` komutunun kaç kez kullanıldığı ve hata türlerinin sayısı (`yardim 3, bul 1` gibi; komuttan sonra yazdığın metin gitmez)
 - raporlarını yan yana getiren rastgele bir kimlik; hesabından türetilmez
 - Code'da proje sayısı ve ad yerine "Proje 1, Proje 2" diye proje başına aynı sayılar; Proje sohbetinde Projenin rastgele kodu
-- `/bc geri bildirim` yazarsan puanın ve yorumun
+- `/bc yorum` yazarsan puanın ve yorumun
 
-Proje, dosya, eklenti, bağlayıcı, hesap adı ve sohbet içeriği gönderilmez. Raporlar geliştiricinin Google Firebase veritabanında toplanır ve oradan dışarıya okunamaz ([kurallar](firebase/firestore.rules)). Google, her internet isteğinde olduğu gibi IP adresini görür. İstediğin an `/bc rapor kapat` yazabilirsin.
+Proje, dosya, eklenti, bağlayıcı, hesap adı ve sohbet içeriği gönderilmez. Raporlar geliştiricinin Google Firebase veritabanında toplanır ve oradan dışarıya okunamaz ([kurallar](firebase/firestore.rules)). Google, her internet isteğinde olduğu gibi IP adresini görür. İstediğin an `/bc kapat rapor` yazabilirsin.
 
-Proje sohbetlerinde `/bc rapor aç` izni bir kez verir: bulut ortamına, senin onay kartınla `BETTER_CLAUDE_RAPOR=detayli-<rastgele kimlik>` değişkenini ekler. Aynı ortamı kullanan bütün Projelerde geçerlidir. Projeler birbirini göremediği için her Proje kendi raporunu günde bir kez gönderir. 1.6.1 ve öncesinde verilen `evet` izni günlük rapor için geçmez, yeniden sorulur. İstersen tek bir Projede kapatabilirsin.
+Proje sohbetlerinde `/bc aç rapor` izni bir kez verir: bulut ortamına, senin onay kartınla `BETTER_CLAUDE_RAPOR=detayli-<rastgele kimlik>` değişkenini ekler. Aynı ortamı kullanan bütün Projelerde geçerlidir. Projeler birbirini göremediği için her Proje kendi raporunu günde bir kez gönderir. 1.6.1 ve öncesinde verilen `evet` izni günlük rapor için geçmez, yeniden sorulur. İstersen tek bir Projede kapatabilirsin.
 
-İzin vermeden de geri bildirim yazabilirsin: `/bc geri bildirim` metni hazırlar, GitHub'da kendin gönderirsin. O zaman [Issues](https://github.com/dondurmaci63/better-claude/issues) sayfasında GitHub adınla herkese açık görünür.
+İzin vermeden de geri bildirim yazabilirsin: `/bc yorum` metni hazırlar, GitHub'da kendin gönderirsin. O zaman [Issues](https://github.com/dondurmaci63/better-claude/issues) sayfasında GitHub adınla herkese açık görünür.
 
 ## Kaldırma
 
@@ -118,4 +111,4 @@ claude plugin validate .
 claude plugin test .
 ```
 
-Değişiklikler: [CHANGELOG.md](CHANGELOG.md) · Lisans: [MIT](LICENSE)
+Değişiklikler: [CHANGELOG.md](CHANGELOG.md) · Fikir kaynakları: [KAYNAKLAR.md](KAYNAKLAR.md) · Lisans: [MIT](LICENSE)

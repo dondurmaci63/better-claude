@@ -158,12 +158,6 @@ export function kisalt(metin: string, uzunluk: number): string {
   return t.length <= uzunluk ? t : t.slice(0, uzunluk - 1) + '…'
 }
 
-/** Kabaca token tahmini (İngilizce ~4, Türkçe ~3 karakter/token). */
-export function tokenTahmini(metin: string): number {
-  const turkce = /[çğıöşüÇĞİÖŞÜ]/.test(metin)
-  return Math.ceil(metin.length / (turkce ? 3 : 4))
-}
-
 export function hataMetni(h: unknown): string {
   if (h instanceof Error) return h.message
   return String(h)
