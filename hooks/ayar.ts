@@ -111,21 +111,6 @@ export async function eklentileriListele($: $, proje: string): Promise<{ liste: 
   return { liste, kaynak: 'ayar' }
 }
 
-/** Bir eklentinin bu projede açık olup olmadığı (yerel ayar > kullanıcı ayarı). */
-export async function projedeAcikMi($: $, proje: string, id: string): Promise<boolean | undefined> {
-  const yerel = await jsonOku($, yerelAyarYolu(proje))
-  if (yerel.durum === 'tamam') {
-    const v = anahtarAl(yerel.deger, ['enabledPlugins', id])
-    if (typeof v === 'boolean') return v
-  }
-  const k = await jsonOku($, await kullaniciAyarYolu($))
-  if (k.durum === 'tamam') {
-    const v = anahtarAl(k.deger, ['enabledPlugins', id])
-    if (typeof v === 'boolean') return v
-  }
-  return undefined
-}
-
 /** Sadece seçilen projede aç/kapat (yerel kapsam). */
 export async function projedeAyarla($: $, proje: string, id: string, acik: boolean, grup: string): Promise<Degisiklik | null> {
   const neden = await dokunulmazMi($, id)

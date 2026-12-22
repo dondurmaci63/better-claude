@@ -155,7 +155,7 @@ async function kullanilmayanPlani($: $, proje: string): Promise<string> {
   return planiYaz($, proje, plan, 'Kullanmadıkların (sadece bu proje etkilenir):')
 }
 
-/** "/bc başla": baştan analiz eder, eksikleri ve kullanılmayanları tek planda toplar. Hiçbir şey uygulamaz. */
+/** İlk "/bc": baştan analiz eder, eksikleri ve kullanılmayanları tek planda toplar. Hiçbir şey uygulamaz. */
 async function basla($: $, proje: string): Promise<string> {
   const r = await analizEt($, proje, true)
   const kurulacak = (await projeOku($, proje)).bekleyenPlan
@@ -169,7 +169,7 @@ async function basla($: $, proje: string): Promise<string> {
     r.metin,
     ...r.oneriler.map(oneriMetni),
     plan.length ? `${planMetni(plan)}\nHepsini tek seferde onaylamak için: /bc onayla` : kullanim,
-    claudeMdSatir > 200 ? `CLAUDE.md ${claudeMdSatir} satır, her mesajda okunuyor. Kısaltma önerisi için: /bc claudemd` : '',
+    claudeMdSatir > 200 ? `CLAUDE.md ${claudeMdSatir} satır, her mesajda okunuyor. Kısaltma önerisi için: /bc incele hafıza` : '',
     'Kısa okuma, kısa cevap ve ajan sınırı ayarları zaten açık; ayrıca bir şey yapman gerekmiyor.',
     await izinSorusu($).catch(() => ''),
   ]
@@ -269,9 +269,28 @@ function sade(m: string): string {
   return m.toLocaleLowerCase('tr-TR').replace(/[.!?]+$/g, '').trim()
 }
 
+/** Kısa komutları aşağıdaki ayrıştırıcının bildiği eski adlara çevirir; eski adlar da çalışır. */
+const KISA: [RegExp, string][] = [
+  [/^sil(?=\s|$)/i, 'kaldır'],
+  [/^yorum(?=\s|$)/i, 'geri bildirim'],
+  [/^(aç|kapat) rapor$/i, 'rapor $1'],
+  [/^iptal (?=\d+$)/i, 'reddet '],
+  [/^kapat( kullanılmayan)?$/i, 'kullanılmayan'],
+  [/^liste genel$/i, 'genel'],
+  [/^incele (?:haf[ıi]za|claude\.?md)$/i, 'claudemd'],
+  [/^incele(?=\s+https?:)/i, 'bul'],
+]
+function eskiAda(args: string): string {
+  const a = args.trim()
+  const k = KISA.find(([r]) => r.test(a))
+  return k ? a.replace(k[0], k[1]) : a
+}
+
 async function komutCalistir($: $, proje: string, args: string): Promise<{ text: string; modele?: string }> {
+  args = eskiAda(args)
   const m = sade(args)
   let b: RegExpExecArray | null
+  if (/^ba[şs]la(t|ngıç)?$/.test(m) || (m === '' && !(await projeOku($, proje)).sonAnaliz)) return { text: await basla($, proje) }
   if (m === '' || m === 'analiz' || m.includes('analiz et')) {
     const r = await analizEt($, proje, m.includes('yeniden'))
     const aylik = await aylikKontrol($, proje).catch(() => [])
@@ -283,7 +302,10 @@ async function komutCalistir($: $, proje: string, args: string): Promise<{ text:
         .join('\n\n'),
     }
   }
-  if (/^ba[şs]la(t|ngıç)?$/.test(m)) return { text: await basla($, proje) }
+  if (m === 'liste') {
+    const { bekleyenPlan } = await projeOku($, proje)
+    return { text: `${await projelerimMetni($)}\n\n${planMetni(bekleyenPlan)}` }
+  }
   if (/^(projelerim|projelerimi göster|projeler)/.test(m)) return { text: await projelerimMetni($) }
   if (/^(onayla|evet|kur|uygula)$/.test(m)) return { text: await planiUygula($, proje) }
   if (/^(iptal|vazgeç|vazgec)$/.test(m)) {
@@ -293,12 +315,15 @@ async function komutCalistir($: $, proje: string, args: string): Promise<{ text:
   if (/^(yardım|yardim|komutlar|help|\?)$/.test(m)) return { text: YARDIM }
   if (/^genel( eklentiler(im)?)?$/.test(m)) return { text: await genelListeMetni($, proje) }
   if ((b = /^rapor (aç|ac|kapat)$/.exec(m))) return { text: await izinAyarla($, b[1] !== 'kapat') }
-  if (/^(rapor|tasarruf raporu)$/.test(m)) return { text: await tasarrufMetni($, proje) }
+  if (/^(rapor|tasarruf raporu)$/.test(m)) {
+    const { s } = await sayaclariHesapla($)
+    return { text: `${await tasarrufMetni($, proje)}\n${sayacMetni(s)}` }
+  }
   if (/^(kullanılmayan|kullanilmayan|kullanmadık|kullanmadik)[a-zçğıöşü]*( (göster|kapat))?$/.test(m)) return { text: await kullanilmayanPlani($, proje) }
   if (/^claude\.?md$/.test(m)) return claudeMdIstegi($, proje)
   if (/^(güncelle|guncelle)(me|meleri kontrol et)?$/.test(m)) return { text: await guncelle($, proje) }
   if ((b = /^(?:geri ?bildirim|bildirim)(?=\s|$)\s*([\s\S]*)$/i.exec(args.trim()))) return { text: await bildirimMetni($, proje, b[1]!) }
-  if (/^geri ?al/.test(m)) return { text: await geriAl($, proje) }
+  if (/^geri( ?al.*)?$/.test(m)) return { text: await geriAl($, proje) }
   if (/^ba[gğ]lay[ıi]c[ıi]/.test(m)) return { text: 'Bağlayıcıları projeye göre kapatma yalnızca claude.ai Proje sohbetlerinde çalışır.' }
   if (m === 'durum') {
     const { s } = await sayaclariHesapla($)
@@ -321,19 +346,22 @@ async function komutCalistir($: $, proje: string, args: string): Promise<{ text:
     const ad = x[1]!
     const k = (await projeOku($, proje)).kurulanlar.find(y => y.ad === ad || y.eklentiKimligi === ad)
     if (k?.tur === 'skill') return { text: await skillKaldir($, proje, k.id) }
-    if (!k) return { text: `Bu projeye kurduğum "${ad}" diye bir şey yok. Kurulanlar: /bc projelerim` }
+    if (!k) return { text: `Bu projeye kurduğum "${ad}" diye bir şey yok. Kurulanlar: /bc liste` }
     return { text: await planiYaz($, proje, [{ islem: 'kaldir', eklenti: k.eklentiKimligi ?? k.ad, aciklama: `${k.ad} bu projeden tamamen kaldır` }], '⚠️ Tamamen kaldırma; geri al ile dönmez, yeniden kurman gerekir.') }
   }
   if ((x = /^kapat\s+(\S+)(?:\s+(genel|proje))?(?:\s+açık:(.+))?$/i.exec(args.trim()))) {
     const id = await kimlikBul($, proje, x[1]!)
-    if (!id) return { text: `"${x[1]}" adında tek bir kurulu eklenti bulamadım. Liste: /bc genel` }
+    if (!id) return { text: `"${x[1]}" adında tek bir kurulu eklenti bulamadım. Liste: /bc liste genel` }
     return { text: await kapatmaPlani($, proje, id, (x[2] as 'genel' | 'proje') ?? 'proje', x[3]) }
   }
   if ((x = /^aç\s+(\S+)(?:\s+(genel|proje))?$/i.exec(args.trim()))) {
     const id = await kimlikBul($, proje, x[1]!)
-    if (!id) return { text: `"${x[1]}" adında tek bir kurulu eklenti bulamadım. Liste: /bc genel` }
+    if (!id) return { text: `"${x[1]}" adında tek bir kurulu eklenti bulamadım. Liste: /bc liste genel` }
     const kapsam = (x[2] as 'genel' | 'proje') ?? 'proje'
     return { text: await planiYaz($, proje, [{ islem: 'ac', eklenti: id, kapsam, aciklama: `${x[1]} ${kapsam === 'genel' ? 'tüm projelerde' : 'bu projede'} aç` }], '') }
+  }
+  if (/^(incele|sadele[şs]tir|tasar[ıi]m|harita)(?=\s|$)/.test(m) && !/\s(bul|ara|öner|oner)$/.test(m)) {
+    return { text: 'Bunu Claude’a iletiyorum…', modele: `better-claude:projem skill'ini şu istekle çalıştır: ${args.trim()}` }
   }
   if (/kullanmad|kullanılmayan|kullanilmayan/.test(m) && /kapat/.test(m)) return { text: await kullanilmayanPlani($, proje) }
   if (/github\.com\//.test(m) || m.split(/\s+/).some(k => ['bul', 'ara', 'öner', 'oner'].includes(k)) || /(eklenti|skill)/.test(m)) {
@@ -403,7 +431,7 @@ export const register: Register = on => {
       await $.command.register({
         name: KOMUT,
         description: 'Projemi analiz et, eklenti bul/kur, projelerimi göster, kullanmadıklarımı kapat',
-        argumentHint: '[yardım | bul | onayla | projelerim | genel | geri al | devir | güncelle | ...ya da normal bir cümle]',
+        argumentHint: '[bul <istek> | incele <ne> | onayla | liste | aç/kapat <ad> | geri | devir | yardım]',
       })
     } catch (h) {
       $.ui.toast(`/${KOMUT} komutu eklenemedi, tuşları kullanabilirsin: ${kisalt(hataMetni(h), 120)}`)
@@ -764,7 +792,15 @@ export const register: Register = on => {
     try {
       const r = await komutCalistir($, cwd, e.args)
       if (r.modele) {
-        await $.prompt.submit({ text: r.modele, asUser: true, consent: `/${KOMUT} ${kisalt(r.modele, 80)}` })
+        const text = r.modele
+        // Komut bitmeden gönderilemez (Claude Code reddeder); hemen sonrasına bırak.
+        $.clock.after(50, async () => {
+          try {
+            await $.prompt.submit({ text, asUser: true, consent: `/${KOMUT} ${kisalt(text, 80)}` })
+          } catch (h) {
+            $.ui.toast(`Claude'a iletilemedi: ${kisalt(hataMetni(h), 120)}`)
+          }
+        })
         return { text: r.text, isTextDisplayOnly: true as const }
       }
       if (e.args.trim() === '' || /^analiz/.test(sade(e.args))) {

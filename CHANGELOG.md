@@ -1,5 +1,16 @@
 # Değişiklikler
 
+## 1.7.0
+
+- Değişti: komutlar sadeleşti. 28 komut yerine 15; hepsi en fazla iki kelime, arkasına serbest yazı gelebilir. Eski adlar çalışmaya devam eder.
+- Yeni: `/bc incele <ne>`. `kod`: hataları ve gereksiz kodu bulur. `ekran`: sayfayı okunurluk, telefon, durumlar ve erişim yönünden denetler. `harita`: büyük kod projesinin haritasını yapay zekâ kullanmadan çıkarır. `hafıza`: uzun hafızayı kısaltmayı önerir.
+- Değişti: ilk `/bc` artık `/bc başla` ile aynı işi yapar; `/bc rapor` Code'da doluluğu ve limiti de gösterir.
+- Değişti: Proje sohbetinde `/bc bul` skills.sh sıralamasına da bakar.
+- Değişti: kısa cevap ve az kod kuralı netleşti; ayrı skill kurmadan her işte geçerlidir.
+- Düzeltme: Code sekmesinde Claude'a devredilen komutlar (`claudemd`, serbest cümle) hata veriyordu.
+- Temizlik: kullanılmayan üç fonksiyon silindi.
+- Fikir kaynakları [KAYNAKLAR.md](KAYNAKLAR.md) içinde. Her yönerge yalnızca kendi komutu yazılınca okunur.
+
 ## 1.6.3
 
 - Optimizasyon (Proje sohbetleri): seyrek kullanılan araçların uzun tanımları baştan yüklenmez, Claude gerek duyunca yükler. Hiçbir araç kaldırılmaz.

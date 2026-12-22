@@ -125,3 +125,29 @@ test('küçük pencerede (%75) uyarır', async ($, on) => {
   await $.session.measure({ context: { window: 100000, tokens: 76000, percent: 76 }, rateLimits: [], changed: ['context'] })
   expect(tostlar.some(t => t.includes('Sohbet büyüdü'))).toBe(true)
 })
+
+test('kısa komutlar doğru işe gider', async ($, on) => {
+  const d = new Map([[`${EV}/.claude/token-yardimcisi/projeler.json`, JSON.stringify(kayitlar())], [`${A}/x`, ''], [`${B}/x`, '']])
+  sahteFs(on, d)
+  const saat = mock.clock(on)
+  const giden: string[] = []
+  on('prompt.submit', (_, e) => {
+    giden.push(String(e.text))
+    return { text: String(e.text) } as never
+  })
+  await $.session.start({ cwd: A, surface: 'desktop', isInteractive: true })
+  const bc = async (args: string) => String(((await $.command.run({ command: 'bc', args } as never)) as { text?: string }).text)
+  expect(await bc('yardım')).toContain('/bc incele <ne>')
+  expect(await bc('liste')).toContain('pyright-lsp')
+  expect(await bc('sil yok-boyle')).toContain('/bc liste')
+  expect(await bc('sil pyright-lsp')).toContain('tamamen kaldır')
+  expect(await bc('iptal')).toContain('iptal edildi')
+  expect(await bc('iptal 1')).toContain('Böyle bir öneri yok')
+  expect(await bc('incele hafıza')).toContain('CLAUDE.md')
+  expect(await bc('rapor')).toMatch(/Sohbet:|Sayaçlar/)
+  expect(giden.length).toBe(0)
+  await bc('incele giriş ekranı')
+  await saat.advance(100)
+  expect(giden[0]).toContain('better-claude:projem')
+  expect(giden[0]).toContain('incele giriş ekranı')
+})
