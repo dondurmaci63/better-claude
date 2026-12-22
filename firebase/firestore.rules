@@ -6,6 +6,10 @@ service cloud.firestore {
     function sayi(v, en_az, en_cok) {
       return v is number && v >= en_az && v <= en_cok;
     }
+    // "yardim 3, bul 1" biçimi; serbest yazı kabul edilmez.
+    function sayimlar(v) {
+      return v.size() <= 500 && v.matches('^([a-z-]{1,20} [0-9]{1,9}(, )?)*$');
+    }
     match /raporlar/{id} {
       allow create: if request.resource.data.keys().hasOnly(['surum', 'yer', 'tur', 'yuzde', 'olcum', 'eklenti', 'skill', 'kapali', 'puan', 'yorum'])
         && request.resource.data.keys().hasAll(['surum', 'yer', 'tur', 'olcum', 'eklenti', 'skill', 'kapali'])
@@ -20,6 +24,31 @@ service cloud.firestore {
         && sayi(request.resource.data.get('puan', 1), 1, 5)
         && request.resource.data.get('yorum', '') is string
         && request.resource.data.get('yorum', '').size() <= 500;
+      allow read, update, delete: if false;
+    }
+    // Günlük rapor. Belge adı gün_kimlik_proje: aynı gün ikinci kez eklenemez. Kimlik ve proje rastgele koddur.
+    match /gunluk/{id} {
+      allow create: if request.resource.data.keys().hasOnly(['gun', 'grup', 'proje', 'surum', 'claude', 'yer', 'projeSayisi', 'olcum', 'eklenti', 'skill', 'kapali', 'komutlar', 'hatalar', 'yuzde', 'baglam', 'gizliArac', 'projeler'])
+        && request.resource.data.keys().hasAll(['gun', 'grup', 'proje', 'surum', 'claude', 'yer', 'projeSayisi', 'olcum', 'eklenti', 'skill', 'kapali', 'komutlar', 'hatalar'])
+        && id == request.resource.data.gun + '_' + request.resource.data.grup + '_' + request.resource.data.proje
+        && request.resource.data.gun.matches('^20[0-9]{2}-[0-9]{2}-[0-9]{2}$')
+        && request.resource.data.grup.matches('^[0-9a-f]{12}$')
+        && request.resource.data.proje.matches('^([0-9a-f]{6}|code)$')
+        && request.resource.data.surum.matches('^[0-9]{1,4}[.][0-9]{1,4}[.][0-9]{1,4}$')
+        && request.resource.data.claude.matches('^[0-9.]{1,20}$')
+        && request.resource.data.yer in ['code', 'proje']
+        && sayi(request.resource.data.projeSayisi, 0, 10000)
+        && sayi(request.resource.data.olcum, 0, 1000000)
+        && sayi(request.resource.data.eklenti, 0, 10000)
+        && sayi(request.resource.data.skill, 0, 10000)
+        && sayi(request.resource.data.kapali, 0, 1000)
+        && sayi(request.resource.data.get('yuzde', 0), -100000, 100)
+        && sayi(request.resource.data.get('baglam', 0), 0, 100000000)
+        && sayi(request.resource.data.get('gizliArac', 0), 0, 100000)
+        && sayimlar(request.resource.data.komutlar)
+        && sayimlar(request.resource.data.hatalar)
+        && request.resource.data.get('projeler', '').size() <= 2500
+        && request.resource.data.get('projeler', '').matches('^(Proje [0-9]{1,2}: (oran yok|%-?[0-9]{1,6} tasarruf), [0-9]{1,7} mesaj, [0-9]{1,9} token/mesaj, [0-9]{1,4} eklenti, [0-9]{1,4} skill(; )?)*$');
       allow read, update, delete: if false;
     }
     match /{belge=**} {

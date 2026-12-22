@@ -51,7 +51,7 @@ Liste her zaman `/bc yardım` ile de çıkar. Proje sohbetlerindeki farklar tabl
 | `/bc claudemd` | CLAUDE.md uzunsa kısaltma önerir (token harcar) |
 | `/bc güncelle` | Yeni sürüm varsa kurar ya da nasıl kurulacağını söyler |
 | `/bc geri bildirim 4 yorumun` | Geliştiriciye puanını ve yorumunu iletir |
-| `/bc rapor aç` | Gönüllü otomatik raporu açar; `/bc rapor kapat` kapatır |
+| `/bc rapor aç` | Gönüllü günlük raporu açar; `/bc rapor kapat` kapatır |
 | `/bc yardım` | Bu listeyi gösterir |
 
 **Proje sohbetlerinde** komutların çoğu çalışır, farklar şunlar:
@@ -86,20 +86,23 @@ Tasarruf miktarı projeye göre değişir; eklentinin gösterdiği rakamlar tahm
 
 Kayıtlar bilgisayarında `~/.claude/token-yardimcisi` klasöründe durur. Eklenti arama, indirme ve güncelleme kontrolü için GitHub'a, yalnızca izin verirsen rapor için Firebase'e bağlanır; proje dosyalarını göndermez. Aradığın kelimeler GitHub aramasına gider. Devir notunu hazırlarken sohbetin, normal kullanımdaki gibi Claude'a gider.
 
-Proje sohbetlerinde bağlayıcı kapattıysan, tasarruf tahmini için Projenin `projem/olcum` klasörüne yalnızca sayılar yazılır ve 60 gün sonra silinir.
+Proje sohbetlerinde tasarruf tahmini, kullanılan `/bc` komutları ve hata türleri için Projenin `projem/olcum` klasörüne yalnızca sayılar yazılır ve 60 gün sonra silinir. Code'da komut ve hata sayıları kayıt klasöründe tutulur. Rapor izni yoksa bu sayılar hiçbir yere gitmez.
 
 ### Geri bildirim ve otomatik rapor
 
-Otomatik rapor **kapalı** gelir. Eklenti bir kez sorar; `/bc rapor aç` yazmadıkça hiçbir rapor gönderilmez. Açarsan haftada en çok bir kez şunlar gider:
+Otomatik rapor **kapalı** gelir. Eklenti bir kez sorar; `/bc rapor aç` yazmadıkça hiçbir rapor gönderilmez. Açarsan günde bir kez, Claude'u o gün ilk kullandığında şunlar gider:
 
-- eklenti sürümü ve kullanıldığı yer (Proje sohbeti ya da Code)
-- tahmini tasarruf yüzdesi ve kaç ölçüme dayandığı
-- kurulan eklenti ve skill sayısı, kapatılan bağlayıcı sayısı
+- gün, eklenti ve Claude Code sürümü, kullanıldığı yer (Proje sohbeti ya da Code)
+- tahmini tasarruf yüzdesi, kaç ölçüme dayandığı, ortalama token
+- kurulan eklenti ve skill, kapatılan bağlayıcı ve gizlenen araç sayısı
+- hangi `/bc` komutunun kaç kez kullanıldığı ve hata türlerinin sayısı (`yardim 3, bul 1` gibi; komuttan sonra yazdığın metin gitmez)
+- raporlarını yan yana getiren rastgele bir kimlik; hesabından türetilmez
+- Code'da proje sayısı ve ad yerine "Proje 1, Proje 2" diye proje başına aynı sayılar; Proje sohbetinde Projenin rastgele kodu
 - `/bc geri bildirim` yazarsan puanın ve yorumun
 
-Proje, dosya, eklenti, hesap adı ve sohbet içeriği gönderilmez. Raporlar geliştiricinin Google Firebase veritabanında toplanır ve oradan dışarıya okunamaz ([kurallar](firebase/firestore.rules)). Google, her internet isteğinde olduğu gibi IP adresini görür. İstediğin an `/bc rapor kapat` yazabilirsin.
+Proje, dosya, eklenti, bağlayıcı, hesap adı ve sohbet içeriği gönderilmez. Raporlar geliştiricinin Google Firebase veritabanında toplanır ve oradan dışarıya okunamaz ([kurallar](firebase/firestore.rules)). Google, her internet isteğinde olduğu gibi IP adresini görür. İstediğin an `/bc rapor kapat` yazabilirsin.
 
-Proje sohbetlerinde `/bc rapor aç` izni bir kez verir: bulut ortamına, senin onay kartınla `BETTER_CLAUDE_RAPOR=evet` değişkenini ekler. Aynı ortamı kullanan bütün Projelerde geçerlidir; her Proje haftada en çok bir rapor gönderir. İstersen tek bir Projede kapatabilirsin.
+Proje sohbetlerinde `/bc rapor aç` izni bir kez verir: bulut ortamına, senin onay kartınla `BETTER_CLAUDE_RAPOR=detayli-<rastgele kimlik>` değişkenini ekler. Aynı ortamı kullanan bütün Projelerde geçerlidir. Projeler birbirini göremediği için her Proje kendi raporunu günde bir kez gönderir. 1.6.1 ve öncesinde verilen `evet` izni günlük rapor için geçmez, yeniden sorulur. İstersen tek bir Projede kapatabilirsin.
 
 İzin vermeden de geri bildirim yazabilirsin: `/bc geri bildirim` metni hazırlar, GitHub'da kendin gönderirsin. O zaman [Issues](https://github.com/dondurmaci63/better-claude/issues) sayfasında GitHub adınla herkese açık görünür.
 

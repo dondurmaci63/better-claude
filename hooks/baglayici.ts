@@ -11,7 +11,7 @@ type $ = EngineInterface
  */
 export const BAGLAYICI_DOSYASI = '/mnt/project-files/projem/baglayicilar.json'
 
-export type BaglayiciAyari = { kapali: string[]; acik: string[] }
+export type BaglayiciAyari = { kapali: string[]; acik: string[]; bozuk?: true }
 
 const sade = (ad: string) => ad.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^claude_ai_/, '')
 /** Aynı bağlayıcı ikinci hesapla eklenince adının sonuna 8 haneli bir kod gelir; kodsuz adı verir. */
@@ -32,7 +32,7 @@ export async function baglayiciAyari($: $): Promise<BaglayiciAyari> {
       return { kapali: adlar(d.kapali), acik: adlar(d.acik) }
     }
   } catch {
-    /* okunamadı: hiçbir şey gizleme */
+    return { kapali: [], acik: [], bozuk: true } // okunamadı: hiçbir şey gizleme
   }
   return { kapali: [], acik: [] }
 }

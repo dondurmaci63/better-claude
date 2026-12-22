@@ -86,9 +86,14 @@ export type Durum = {
   haberVerildi?: string
   sonAylikKontrol?: string
   /** Otomatik rapor: kullanıcı açıkça "evet" demeden gönderilmez. */
-  raporIzni?: 'evet' | 'hayir'
-  raporSoruldu?: string
-  sonRapor?: string
+  raporIzni?: 'evet' | 'detayli' | 'hayir'
+  /** Günlük rapor sorusu gösterildi mi (ISO) */
+  gunlukSoruldu?: string
+  /** Rastgele kimlik; hesapla ilgisi yok, aynı kişinin raporlarını yan yana getirir. */
+  raporKimligi?: string
+  sonGunluk?: string
+  komut?: Record<string, number>
+  hata?: Record<string, number>
   /** proje → kurulan skill'lerin son güncelleme kontrolü (ISO) */
   skillKontrol?: Record<string, string>
 }

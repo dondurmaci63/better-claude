@@ -13,7 +13,9 @@ import { dokunulmazMi, eklentileriListele } from './ayar'
 import { baglayiciAyari, kapaliMi, tanitimSil } from './baglayici'
 import type { BaglayiciAyari } from './baglayici'
 import { bildirimMetni, olcumHesapla, olcumKimligi, olcumYaz } from './bildirim'
-import { codeRaporu, izinAyarla, izinSorusu, projeRaporu } from './gonder'
+import { codeRaporu, codeSay, izinAyarla, izinSorusu, projeRaporu } from './gonder'
+import { arttir, hataTuru, komutTuru, mesajdakiKomut } from './sayim'
+import type { Sayim } from './sayim'
 import { acilisKontrolu, guncelle } from './guncelleme'
 import {
   analizEt, aylikKontrol, eskiDevirNotlariniSil, geriAl, istekleAra, kullanilmayanlar, oneriMetni,
@@ -367,6 +369,18 @@ export const register: Register = on => {
   // Proje sohbetinde gizlenen araçlar (tasarruf tahmini için)
   const gizlenen = new Set<string>()
   let olcumAdi = ''
+  let olcumYazildi = false
+  // Bu thread'de bugün yazılan komut ve görülen hata sayıları (yalnızca adları belli sayaçlar)
+  let komutSayisi: Sayim = {}
+  let hataSayisi: Sayim = {}
+  let sayimGunu = ''
+  // Gün değişince sıfırla: önceki günün sayıları kendi dosyasında kaldı.
+  const gunuBaslat = () => {
+    if (sayimGunu === bugun()) return
+    sayimGunu = bugun()
+    komutSayisi = {}
+    hataSayisi = {}
+  }
   // Ajan kuralları (tur başına)
   let turAjan = 0
   let fazlaOnay = false
@@ -473,7 +487,7 @@ export const register: Register = on => {
     })
 
     $.clock.after(5000, async () => {
-      await codeRaporu($, cwd).catch(() => false)
+      await codeRaporu($).catch(() => false)
     })
 
     try {
@@ -544,6 +558,11 @@ export const register: Register = on => {
       }
     } catch {
       /* geç */
+    }
+    const komut = mesajdakiKomut(e.text)
+    if (komut) {
+      gunuBaslat()
+      arttir(komutSayisi, komut)
     }
     try {
       // Proje sohbetinde bildirim görünmez; uzayan işte bir kez Claude'a hatırlat.
@@ -644,16 +663,22 @@ export const register: Register = on => {
           /* kullanım yazılamadı */
         }
         try {
-          if (gizlenen.size > 0) {
-            const o = olcumHesapla(gizlenen, (await $.session.usage()).context.tokens ?? 0)
-            const ilk = olcumAdi === ''
-            olcumAdi ||= olcumKimligi()
-            if (o) await olcumYaz($, olcumAdi, o, ilk)
+          if (await projeSohbetiMi($)) {
+            const baglam = (await $.session.usage()).context.tokens ?? 0
+            // Gün değiştiyse yeni dosya: günlük rapor sayıları güne göre toplar.
+            gunuBaslat()
+            if (!olcumAdi.startsWith(bugun())) olcumAdi = olcumKimligi()
+            if ((await (baglayicilar ??= baglayiciAyari($))).bozuk) hataSayisi['ayar-bozuk'] = 1
+            const o = { baglam: baglam || undefined, ...olcumHesapla(gizlenen, baglam), komut: komutSayisi, hata: hataSayisi }
+            if (gizlenen.size > 0 || Object.keys({ ...komutSayisi, ...hataSayisi }).length > 0) {
+              await olcumYaz($, olcumAdi, o, !olcumYazildi)
+              olcumYazildi = true
+            }
           }
         } catch {
-          /* ölçüm yazılamadı */
+          arttir(hataSayisi, 'olcum')
         }
-        await projeRaporu($).catch(() => false)
+        await projeRaporu($).catch(() => arttir(hataSayisi, 'rapor'))
       })
     }
     return next(e)
@@ -697,6 +722,7 @@ export const register: Register = on => {
   // ---- komut ----------------------------------------------------------------
 
   on('command.run', { command: KOMUT }, async ($, e) => {
+    await codeSay($, komutTuru(e.args)).catch(() => undefined)
     try {
       const r = await komutCalistir($, cwd, e.args)
       if (r.modele) {
@@ -708,6 +734,7 @@ export const register: Register = on => {
       }
       return { text: r.text, isTextDisplayOnly: true as const }
     } catch (h) {
+      await codeSay($, undefined, hataTuru(h)).catch(() => undefined)
       return { text: `❌ ${hataMetni(h)} (sohbet etkilenmedi)`, isTextDisplayOnly: true as const }
     }
   })

@@ -5,7 +5,8 @@ import { BAGLAYICI_DOSYASI } from './baglayici'
 import { bugun, ustKlasor } from './ortak'
 import { projeOku } from './kayit'
 import { tasarrufMetni } from './islemler'
-import { codeRaporu } from './gonder'
+import { codeBildirimi } from './gonder'
+import type { Sayim } from './sayim'
 
 type $ = EngineInterface
 
@@ -13,7 +14,7 @@ const BILDIRIM_URL = 'https://github.com/dondurmaci63/better-claude/issues/new'
 const OLCUM_GUNU = 60
 
 /** Proje thread'i başına bir küçük dosya: yalnızca sayılar, ad ya da içerik yok. */
-export type Olcum = { gizliArac: number; gizliToken: number; baglam: number; yuzde: number }
+export type Olcum = { baglam?: number; gizliArac?: number; gizliToken?: number; yuzde?: number; komut?: Sayim; hata?: Sayim }
 
 /** Gizlenen araç adları her istekte yer kaplardı; 4 karakter ≈ 1 token sayılır (tahmini). */
 export function olcumHesapla(gizli: Iterable<string>, baglam: number): Olcum | null {
@@ -43,7 +44,7 @@ export async function bildirimMetni($: $, proje: string, girdi: string): Promise
   const x = /^([1-5])(?:\s*\/\s*5)?(?=\s|$)\s*([\s\S]*)$/.exec(girdi.trim())
   const puan = x ? `${x[1]}/5` : ''
   const yorum = (x ? x[2]! : girdi).trim().slice(0, 1000)
-  if ((puan || yorum) && (await codeRaporu($, proje, { puan: x ? Number(x[1]) : undefined, yorum }).catch(() => false))) {
+  if ((puan || yorum) && (await codeBildirimi($, proje, { puan: x ? Number(x[1]) : undefined, yorum }).catch(() => false))) {
     return `✅ Geri bildirimin gönderildi, teşekkürler!${puan ? ` Puan: ${puan}` : ''}${yorum ? `\nYorum: ${yorum.slice(0, 500)}` : ''}`
   }
   const { version } = JSON.parse(await $.fs.read(`${$.plugin.root}/.claude-plugin/plugin.json`)) as { version: string }

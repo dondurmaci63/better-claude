@@ -334,7 +334,7 @@ export async function kullanilmayanlar($: $, proje: string, sunucular: { name: s
 
 /** Öncesi/sonrası tasarruf (kullanım verisiyle, tahmini). */
 /** Kurulum öncesi/sonrası mesaj başına token (tahmini). yuzde: azalma; artış eksi çıkar. */
-export async function tasarrufOlc($: $, proje: string): Promise<{ tur: number; ortalama?: number; once?: number; sonra?: number; yuzde?: number; kurulumVar: boolean }> {
+export async function tasarrufOlc($: $, proje: string): Promise<{ tur: number; genelOrtalama?: number; ortalama?: number; once?: number; sonra?: number; yuzde?: number; kurulumVar: boolean }> {
   const gunler = Object.entries((await kullanimOku($)).gunler[proje] ?? {})
   const ilkKurulum = (await projeOku($, proje)).kurulanlar.map(x => x.tarih.slice(0, 10)).sort()[0]
   const ort = (f: (g: string) => boolean): number | undefined => {
@@ -343,10 +343,10 @@ export async function tasarrufOlc($: $, proje: string): Promise<{ tur: number; o
     return tur ? Math.round(sec.reduce((s, [, v]) => s + v.token, 0) / tur) : undefined
   }
   const tur = gunler.reduce((s, [, v]) => s + v.tur, 0)
-  if (!ilkKurulum) return { tur, ortalama: ort(() => true), kurulumVar: false }
+  if (!ilkKurulum) return { tur, genelOrtalama: ort(() => true), ortalama: ort(() => true), kurulumVar: false }
   const once = ort(g => g < ilkKurulum)
   const sonra = ort(g => g >= ilkKurulum)
-  return { tur, once, sonra, yuzde: once && sonra !== undefined ? Math.round(((once - sonra) / once) * 100) : undefined, kurulumVar: true }
+  return { tur, genelOrtalama: ort(() => true), once, sonra, yuzde: once && sonra !== undefined ? Math.round(((once - sonra) / once) * 100) : undefined, kurulumVar: true }
 }
 
 export async function tasarrufMetni($: $, proje: string): Promise<string> {

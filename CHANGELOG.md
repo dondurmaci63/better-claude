@@ -1,5 +1,11 @@
 # Değişiklikler
 
+## 1.6.2
+
+- Değişti: gönüllü rapor artık günde bir kez ve daha ayrıntılı gider. Code'da genel özet ve proje dökümü tek rapordadır; Proje sohbetinde her Proje kendi raporunu gönderir.
+- Yeni: hangi `/bc` komutunun kaç kez kullanıldığı ve hata türleri de sayılır. Yazdığın metin ve adlar tutulmaz.
+- Eski rapor izni yeni rapor için geçmez; bir kez yeniden sorulur, evet denmezse gönderilmez.
+
 ## 1.6.1
 
 - Değişti: Proje sohbetlerinde rapor izni artık her Projede ayrı değil, bir kez verilir ve aynı bulut ortamını kullanan bütün Projelerde geçerli olur. Tek bir Proje için kapatılabilir.
