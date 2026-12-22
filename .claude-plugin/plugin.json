@@ -1,0 +1,11 @@
+{
+  "name": "better-claude",
+  "version": "1.0.0",
+  "description": "Tek tuşla projeyi tanır, gereken eklenti/skill'i önerir ve kurar, token harcamasını azaltır.",
+  "types": "./types/index.d.ts",
+  "author": {
+    "name": "token-yardimcisi"
+  },
+  "license": "MIT",
+  "displayName": "Better-Claude"
+}
