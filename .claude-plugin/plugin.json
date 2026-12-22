@@ -1,7 +1,7 @@
 {
   "name": "better-claude",
   "displayName": "Better-Claude",
-  "version": "1.4.1",
+  "version": "1.5.0",
   "description": "Tek tuşla projeyi tanır, gereken eklenti/skill'i önerir ve kurar, token harcamasını azaltır.",
   "author": { "name": "dondurmaci63", "url": "https://github.com/dondurmaci63" },
   "homepage": "https://github.com/dondurmaci63/better-claude",

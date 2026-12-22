@@ -10,7 +10,7 @@ claude.ai Proje sohbetleri için Better-Claude. Basit, kısa Türkçe konuş. İ
 
 `/mnt/project-files/` yoksa Proje thread'inde değilsin: Code sekmesindeki `/bc` komutunu öner ve dur. Projenin ana sohbetindeysen ve dosya araçların yoksa işi bir thread'e ver.
 
-DEPO = `/mnt/project-files/projem/`: `skills/<ad>/`, `yedek/`, `baglayicilar.json` ve `kayit.md`. Her `/bc` mesajı ayrı bir thread'de çalışabilir, bu yüzden aklında tutma, `kayit.md`ye yaz. Başlıkları: Son analiz · Bekleyen (numaralı öneri ya da değişiklik: ad, kaynak, commit, ne yapılacağı) · Eklenenler (ad, kaynak, commit, tarih, dosyalar, açık/kapalı, hafıza satırı) · Reddedilenler · Değişiklikler (son 10, geri almak için).
+DEPO = `/mnt/project-files/projem/`: `skills/<ad>/`, `yedek/`, `olcum/` (eklenti yazar, elleme), `baglayicilar.json` ve `kayit.md`. Her `/bc` mesajı ayrı bir thread'de çalışabilir, bu yüzden aklında tutma, `kayit.md`ye yaz. Başlıkları: Son analiz · Bekleyen (numaralı öneri ya da değişiklik: ad, kaynak, commit, ne yapılacağı) · Eklenenler (ad, kaynak, commit, tarih, dosyalar, açık/kapalı, hafıza satırı) · Reddedilenler · Değişiklikler (son 10, geri almak için).
 
 ## Komutlar
 
@@ -38,12 +38,13 @@ YÖNETİM
 /bc geri al: son değişikliği geri al
 
 TOKEN
-/bc rapor: eklenenlerin yaklaşık token yükü
+/bc rapor: yaklaşık yüzde kaç tasarruf var
 /bc devir: yeni işe geçmek için kısa not
 /bc hafıza: Proje talimatı ve hafızası uzunsa kısaltma öner
 
 DİĞER
 /bc güncelle: yeni sürüm var mı bak
+/bc geri bildirim: geliştirici için rapor hazırla (göndermeyi sen yaparsın)
 /bc yardım: bu liste
 
 Normal cümle de olur: /bc bu projeye PDF okuyan bir şey bul
@@ -61,7 +62,8 @@ Normal cümle de olur: /bc bu projeye PDF okuyan bir şey bul
    Söyle: yalnızca bu Projede, yeni işlerden itibaren geçerli; hesap bağlantısı durur. Zamanlanmış bir iş o bağlayıcıyı kullanıyor olabilir, biliyorsan uyar. Proje sohbetinin kendi araçları kapatılamaz.
 - **kapat <ad>** (skill): yalnızca hafızadaki `[projem]` satırını sil, dosyalar kalsın, kayıtta "kapalı" yaz. **aç <ad>**: satırı geri ekle. İkisi de yalnızca bu Projede geçerlidir.
 - **geri al**: Değişiklikler'deki son kaydın tersini uygula ve ne yaptığını söyle.
-- **rapor**: açık her skill için hafıza satırının (her işte) ve SKILL.md'nin (kullanılınca) karakter / 4 tahmini. Gerçek tasarruf burada ölçülemez, sayı uydurma.
+- **rapor**: `jq -s 'if length==0 then "ölçüm yok" else {is:length, yuzde:((map(.yuzde)|add)/length), arac:(map(.gizliArac)|max), token:((map(.gizliToken)|add)/length)} end' DEPO/olcum/*.json` (dosya yoksa "ölçüm yok"). Şöyle söyle: "Kapalı bağlayıcılar sayesinde her istek yaklaşık %X daha küçük (tahmini, N iş)". Bu yalnızca gizlenen araç adlarını sayar. Kısa okuma, kısa cevap ve ajan kurallarının etkisi, gerçek fatura ve limit Proje sohbetinde ölçülemez; bunu söyle, sayı uydurma. Eklenen skill'lerin yükünü de yaz (SKILL.md karakter / 4, kullanılınca).
+- **geri bildirim [1-5] [yorum]**: raporu hazırla, **kendin gönderme, issue açma**. Yalnızca şu satırlar olsun: Better-Claude sürümü · Yer: Proje sohbeti · Tasarruf (tahmini): %X, N iş ya da "ölçüm yok" · Ölçülmeyen: kısa cevap/okuma ve ajan etkisi · Kapalı bağlayıcı sayısı · Eklenen skill sayısı · Puan · Yorum (kullanıcının kendi yazdığı). Proje, bağlayıcı, skill, dosya ya da kişi adı ve hesap bilgisi ekleme; yorumda varsa çıkarıp söyle. Puan yoksa boş bırak, uydurma. Metni göster ve doldurulmuş bağlantıyı ver: `https://github.com/dondurmaci63/better-claude/issues/new?title=...&body=...` (`jq -rn --arg x "<metin>" '$x|@uri'` ile kodla). Söyle: göndermek için açıp "Create"e basması gerekir ve GitHub hesabıyla herkese açık yayınlanır.
 - **hafıza** (ya da claudemd): her işe yüklenen Proje talimatının ve hafıza indeksinin uzunluğuna bak; tekrar eden, eskimiş satırlar için kısaltma öner. Onaydan önce değiştirme, önce `DEPO/yedek/`e kopyala. Proje talimatını sen değiştiremezsin, yeni metni kullanıcıya ver.
 - **güncelle**: kurulu sürüm `${CLAUDE_PLUGIN_ROOT}/.claude-plugin/plugin.json`, son sürüm `https://raw.githubusercontent.com/dondurmaci63/better-claude/main/.claude-plugin/plugin.json` içindeki `version`. Yenisi varsa: claude.ai/customize/plugins sayfasında Better-Claude mağazası için "Check for updates", sonra yeni mesaj. Eklenen skill'lerin deposunda yeni commit varsa haber ver, onaysız güncelleme.
 - **durum, kullanılmayan, kapat/aç ... genel**: Proje sohbetinde yapılamaz (sayaçlara, kullanım kaydına ve hesap ayarına erişim yok). Bunu tek cümleyle söyle, `genel` ya da `devir`i öner.

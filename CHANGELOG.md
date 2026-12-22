@@ -1,5 +1,10 @@
 # Değişiklikler
 
+## 1.5.0
+
+- Yeni: `/bc geri bildirim`. Tasarruf tahmini, puan ve yorumla bir rapor hazırlar; kendiliğinden göndermez, GitHub'da kullanıcı gönderir.
+- Yeni: Proje sohbetlerinde `/bc rapor`, kapatılan bağlayıcıların tahmini tasarruf yüzdesini gösterir.
+
 ## 1.4.1
 
 - Düzeltme: aynı bağlayıcı iki hesapla bağlıysa kapatınca ikinci hesap açık kalıyordu. Artık ikisi birden kapanır; istenirse biri açık bırakılabilir.

@@ -12,6 +12,7 @@ import { eksikIhtiyaclar } from './katalog'
 import { dokunulmazMi, eklentileriListele } from './ayar'
 import { baglayiciAyari, kapaliMi } from './baglayici'
 import type { BaglayiciAyari } from './baglayici'
+import { bildirimMetni, olcumHesapla, olcumKimligi, olcumYaz } from './bildirim'
 import { acilisKontrolu, guncelle } from './guncelleme'
 import {
   analizEt, aylikKontrol, eskiDevirNotlariniSil, geriAl, istekleAra, kullanilmayanlar, oneriMetni,
@@ -265,6 +266,7 @@ function sade(m: string): string {
 
 async function komutCalistir($: $, proje: string, args: string): Promise<{ text: string; modele?: string }> {
   const m = sade(args)
+  let b: RegExpExecArray | null
   if (m === '' || m === 'analiz' || m.includes('analiz et')) {
     const r = await analizEt($, proje, m.includes('yeniden'))
     const aylik = await aylikKontrol($, proje).catch(() => [])
@@ -289,6 +291,7 @@ async function komutCalistir($: $, proje: string, args: string): Promise<{ text:
   if (/^(kullanılmayan|kullanilmayan|kullanmadık|kullanmadik)[a-zçğıöşü]*( (göster|kapat))?$/.test(m)) return { text: await kullanilmayanPlani($, proje) }
   if (/^claude\.?md$/.test(m)) return claudeMdIstegi($, proje)
   if (/^(güncelle|guncelle)(me|meleri kontrol et)?$/.test(m)) return { text: await guncelle($, proje) }
+  if ((b = /^(?:geri ?bildirim|bildirim)(?=\s|$)\s*([\s\S]*)$/i.exec(args.trim()))) return { text: await bildirimMetni($, proje, b[1]!) }
   if (/^geri ?al/.test(m)) return { text: await geriAl($, proje) }
   if (/^ba[gğ]lay[ıi]c[ıi]/.test(m)) return { text: 'Bağlayıcıları projeye göre kapatma yalnızca claude.ai Proje sohbetlerinde çalışır.' }
   if (m === 'durum') {
@@ -358,6 +361,9 @@ export const register: Register = on => {
   let onbellekUyarildi = false
   // Sohbet boyunca aynı kalır (değişirse önbellek bozulur); değişiklik yeni işte geçerli olur.
   let baglayicilar: Promise<BaglayiciAyari> | null = null
+  // Proje sohbetinde gizlenen araçlar (tasarruf tahmini için)
+  const gizlenen = new Set<string>()
+  let olcumAdi = ''
   // Ajan kuralları (tur başına)
   let turAjan = 0
   let fazlaOnay = false
@@ -484,7 +490,11 @@ export const register: Register = on => {
   })
 
   // Bu Projede kapatılan bağlayıcıların araçları Claude'a hiç gösterilmez.
-  on('tool.offer', async ($, e, next) => (kapaliMi(e.tool, await (baglayicilar ??= baglayiciAyari($))) ? { isOffered: false } : next(e)))
+  on('tool.offer', async ($, e, next) => {
+    if (!kapaliMi(e.tool, await (baglayicilar ??= baglayiciAyari($)))) return next(e)
+    if (e.for === 'list' && !e.agentId) gizlenen.add(e.tool)
+    return { isOffered: false }
+  })
 
   on('session.measure', async ($, e, next) => {
     try {
@@ -603,6 +613,16 @@ export const register: Register = on => {
             const son = (u.sonKullanim[cwd] ??= {})
             for (const ad of k) son[ad] = simdi()
           })
+        } catch {
+          /* kullanım yazılamadı */
+        }
+        try {
+          if (gizlenen.size > 0) {
+            const o = olcumHesapla(gizlenen, (await $.session.usage()).context.tokens ?? 0)
+            const ilk = olcumAdi === ''
+            olcumAdi ||= olcumKimligi()
+            if (o) await olcumYaz($, olcumAdi, o, ilk)
+          }
         } catch {
           /* ölçüm yazılamadı */
         }

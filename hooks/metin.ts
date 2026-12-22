@@ -30,6 +30,7 @@ TOKEN
 
 DİĞER
 /bc güncelle — yeni sürüm varsa kur ya da nasıl kurulacağını söyle
+/bc geri bildirim <1-5> <yorum> — geliştirici için rapor hazırla (göndermeyi sen yaparsın)
 /bc yardım — bu liste
 
 Normal cümle de yazabilirsin: /bc bu projeye PDF okuyan bir eklenti bul`
