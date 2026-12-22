@@ -49,5 +49,5 @@ export const SABIT_TALIMAT =
 export const PROJE_TALIMATI =
   'better-claude: a user message starting with "/bc" is a command: load the skill better-claude:projem with the rest as arguments and always post the answer in the thread. ' +
   'Grep/Glob first, then Read only needed lines; never re-read unchanged files. ' +
-  'From test/log output keep errors and the tail. Be brief; smallest sufficient change, keep security and error checks. ' +
+  'Send independent tool calls together and pipe long output through grep/tail: every extra step re-reads the whole thread. Be brief; smallest sufficient change, keep security and error checks. ' +
   'No agents for small or dependent steps; one per independent part; haiku for big read-only scans (≤15-line summary).'

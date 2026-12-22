@@ -1,5 +1,12 @@
 # Değişiklikler
 
+## 1.6.3
+
+- Optimizasyon (Proje sohbetleri): seyrek kullanılan araçların uzun tanımları baştan yüklenmez, Claude gerek duyunca yükler. Hiçbir araç kaldırılmaz.
+- Optimizasyon: skill listesindeki uzun tanımlar kısaltılır; skill açılınca tam yönergesi okunur.
+- Optimizasyon: çok uzun komut ve bağlayıcı çıktılarının başı, sonu ve hata satırları kalır, ortası sohbete girmez.
+- Yeni: `/bc hafif kapat` ve `/bc hafif aç`. `/bc rapor` artık bu üç kazancı da sayar ve bağlamı neyin doldurduğunu gösterir.
+
 ## 1.6.2
 
 - Değişti: gönüllü rapor artık günde bir kez ve daha ayrıntılı gider. Code'da genel özet ve proje dökümü tek rapordadır; Proje sohbetinde her Proje kendi raporunu gönderir.

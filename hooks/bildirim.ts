@@ -14,14 +14,18 @@ const BILDIRIM_URL = 'https://github.com/dondurmaci63/better-claude/issues/new'
 const OLCUM_GUNU = 60
 
 /** Proje thread'i başına bir küçük dosya: yalnızca sayılar, ad ya da içerik yok. */
-export type Olcum = { baglam?: number; gizliArac?: number; gizliToken?: number; yuzde?: number; komut?: Sayim; hata?: Sayim }
+export type Olcum = { baglam?: number; gizliArac?: number; gizliToken?: number; hafifToken?: number; yuzde?: number; dokum?: Record<string, number>; komut?: Sayim; hata?: Sayim }
 
-/** Gizlenen araç adları her istekte yer kaplardı; 4 karakter ≈ 1 token sayılır (tahmini). */
-export function olcumHesapla(gizli: Iterable<string>, baglam: number): Olcum | null {
+/**
+ * Gizlenen araç adları ile hafif çalışmanın çıkardığı karakterler; 4 karakter ≈ 1 token sayılır (tahmini).
+ */
+export function olcumHesapla(gizli: Iterable<string>, baglam: number, hafifKarakter = 0): Olcum | null {
   const adlar = [...gizli]
-  if (adlar.length === 0 || !(baglam > 0)) return null
+  if ((adlar.length === 0 && hafifKarakter <= 0) || !(baglam > 0)) return null
+  const hafifToken = Math.round(hafifKarakter / 4)
   const gizliToken = Math.round(adlar.reduce((n, a) => n + a.length + 1, 0) / 4)
-  return { gizliArac: adlar.length, gizliToken, baglam, yuzde: Math.round((gizliToken / (baglam + gizliToken)) * 1000) / 10 }
+  const az = gizliToken + hafifToken
+  return { gizliArac: adlar.length, gizliToken, ...(hafifToken ? { hafifToken } : {}), baglam, yuzde: Math.round((az / (baglam + az)) * 1000) / 10 }
 }
 
 /** Bu thread'in ölçümünü Projenin klasörüne yazar (her turda aynı dosya), eskileri siler. */

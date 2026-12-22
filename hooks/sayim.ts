@@ -21,6 +21,7 @@ const KOMUTLAR: [RegExp, string][] = [
   [/^proje/, 'projelerim'],
   [/^genel/, 'genel'],
   [/^ba[ğg]lay[ıi]c[ıi]/, 'baglayici'],
+  [/^hafif/, 'hafif'],
   [/^kopyala/, 'kopyala'],
   [/^kapat/, 'kapat'],
   [/^(aç|ac)( |$)/, 'ac'],

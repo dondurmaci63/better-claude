@@ -40,6 +40,7 @@ YÖNETİM
 
 TOKEN
 /bc rapor: yaklaşık yüzde kaç tasarruf var
+/bc hafif kapat: hafif çalışmayı bu Projede kapat (açmak için: hafif aç)
 /bc devir: yeni işe geçmek için kısa not
 /bc hafıza: Proje talimatı ve hafızası uzunsa kısaltma öner
 
@@ -57,7 +58,7 @@ Normal cümle de olur: /bc bu projeye PDF okuyan bir şey bul
 | Komut | Dosya |
 | :- | :- |
 | boş, başla, yeniden analiz et, bul, GitHub bağlantısı, onayla | `${CLAUDE_SKILL_DIR}/kurulum.md` |
-| bağlayıcı, kopyala, bir bağlayıcıyı kapat/aç | `${CLAUDE_SKILL_DIR}/baglayici.md` |
+| bağlayıcı, kopyala, hafif, bir bağlayıcıyı kapat/aç | `${CLAUDE_SKILL_DIR}/baglayici.md` |
 | rapor, rapor aç/kapat, geri bildirim | `${CLAUDE_SKILL_DIR}/rapor.md` |
 
 `/bc` ya da `/bc başla` bitince `BETTER_CLAUDE_RAPOR` tanımsız ya da `evet` ise ve `DEPO/rapor.json` içinde `gunlukSoruldu`, `"izin":"detayli"` ya da `"izin":"hayir"` yoksa `rapor.md` içindeki **rapor sorusu**nu sor.

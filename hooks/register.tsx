@@ -16,6 +16,7 @@ import { bildirimMetni, olcumHesapla, olcumKimligi, olcumYaz } from './bildirim'
 import { codeRaporu, codeSay, izinAyarla, izinSorusu, projeRaporu } from './gonder'
 import { arttir, hataTuru, komutTuru, mesajdakiKomut } from './sayim'
 import type { Sayim } from './sayim'
+import { kisaltilirMi, seyrekMi, skillListesiKisalt, sonucKisalt } from './hafif'
 import { acilisKontrolu, guncelle } from './guncelleme'
 import {
   analizEt, aylikKontrol, eskiDevirNotlariniSil, geriAl, istekleAra, kullanilmayanlar, oneriMetni,
@@ -368,6 +369,10 @@ export const register: Register = on => {
   let baglayicilar: Promise<BaglayiciAyari> | null = null
   // Proje sohbetinde gizlenen araçlar (tasarruf tahmini için)
   const gizlenen = new Set<string>()
+  // Hafif çalışmanın çıkardığı karakterler: ertelenen araç tanımları, kısalan skill listesi ve çıktılar
+  const ertelenen = new Map<string, number>()
+  let skillKarakter = 0
+  let ciktiKarakter = 0
   let olcumAdi = ''
   let olcumYazildi = false
   // Bu thread'de bugün yazılan komut ve görülen hata sayıları (yalnızca adları belli sayaçlar)
@@ -517,6 +522,23 @@ export const register: Register = on => {
     return { isOffered: false }
   })
 
+  // Hafif çalışma: seyrek kullanılan uzun araç tanımları gerektiğinde yüklenir.
+  on('tool.describe', async ($, e, next) => {
+    const r = await next(e)
+    if (e.isDeferred || r.isDeferred || !seyrekMi(e.tool) || !(await projeSohbetiMi($))) return r
+    if ((await (baglayicilar ??= baglayiciAyari($))).hafif === false) return r
+    ertelenen.set(e.tool, r.description.length)
+    return { ...r, isDeferred: true }
+  })
+
+  on('prompt.attachment', { type: 'skill_listing' }, async ($, e, next) => {
+    if (!(await projeSohbetiMi($)) || (await (baglayicilar ??= baglayiciAyari($))).hafif === false) return next(e)
+    const text = skillListesiKisalt(e.text)
+    if (text === e.text) return next(e)
+    skillKarakter += e.text.length - text.length
+    return next({ ...e, text })
+  })
+
   // Kapalı bağlayıcının tanıtım yazısı da her istekte yer kaplar; Proje sohbetinde çıkarılır.
   on('prompt.attachment', async ($, e, next) => {
     if (!e.text.includes('# MCP Server Instructions')) return next(e)
@@ -638,6 +660,18 @@ export const register: Register = on => {
     }
     const sonuc = await next(girdi)
     if (anahtar && ('deny' in sonuc ? Boolean(sonuc.deny) : sonuc.isError === true)) basarisiz.set(anahtar, (basarisiz.get(anahtar) ?? 0) + 1)
+    try {
+      // Uzun çıktı sonraki her istekte yeniden okunur; baş, son ve hata satırları kalır.
+      if (!('deny' in sonuc && sonuc.deny) && !sonuc.isError && kisaltilirMi(String(e.tool)) && (await projeSohbetiMi($))) {
+        const kisa = (await (baglayicilar ??= baglayiciAyari($))).hafif === false ? null : sonucKisalt(String(e.tool), sonuc.result)
+        if (kisa) {
+          if (!e.agentId) ciktiKarakter += kisa.kesilen
+          return { result: kisa.sonuc, ...(sonuc.context ? { context: sonuc.context } : {}) } as typeof sonuc
+        }
+      }
+    } catch {
+      /* kısaltılamadı: çıktı olduğu gibi kalır */
+    }
     return sonuc
   })
 
@@ -664,13 +698,17 @@ export const register: Register = on => {
         }
         try {
           if (await projeSohbetiMi($)) {
-            const baglam = (await $.session.usage()).context.tokens ?? 0
+            const { tokens, breakdown } = (await $.session.usage({ breakdown: 'summary' }).catch(() => $.session.usage())).context
+            const baglam = tokens ?? 0
+            const hafif = [...ertelenen.values()].reduce((a, b) => a + b, 0) + skillKarakter + ciktiKarakter
+            // Bağlamı neyin doldurduğu: yalnızca kalem adı ve token sayısı, bu Projenin klasöründe kalır.
+            const dokum = Object.fromEntries((breakdown?.categories ?? []).filter(c => c.id && (c.kind === 'used' || c.kind === 'deferred')).map(c => [c.id!, c.tokens]))
             // Gün değiştiyse yeni dosya: günlük rapor sayıları güne göre toplar.
             gunuBaslat()
             if (!olcumAdi.startsWith(bugun())) olcumAdi = olcumKimligi()
             if ((await (baglayicilar ??= baglayiciAyari($))).bozuk) hataSayisi['ayar-bozuk'] = 1
-            const o = { baglam: baglam || undefined, ...olcumHesapla(gizlenen, baglam), komut: komutSayisi, hata: hataSayisi }
-            if (gizlenen.size > 0 || Object.keys({ ...komutSayisi, ...hataSayisi }).length > 0) {
+            const o = { baglam: baglam || undefined, ...olcumHesapla(gizlenen, baglam, hafif), ...(Object.keys(dokum).length ? { dokum } : {}), komut: komutSayisi, hata: hataSayisi }
+            if (gizlenen.size > 0 || hafif > 0 || Object.keys({ ...komutSayisi, ...hataSayisi }).length > 0) {
               await olcumYaz($, olcumAdi, o, !olcumYazildi)
               olcumYazildi = true
             }
