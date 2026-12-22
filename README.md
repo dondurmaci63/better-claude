@@ -1,22 +1,83 @@
-# token-yardimcisi
+# Better-Claude
 
-Claude Code için tek tuşlu yardımcı. Mesaj kutusunun üstünde **Projemi analiz et** tuşu ve sohbet doluluğu / kalan limit sayacı gösterir.
+Claude için eklenti yardımcısı: projeni tanır, gereken eklenti ve skill'leri bulur, yalnızca o projeye kurar ve token harcamasını azaltmaya çalışır. Hiçbir şeyi onayın olmadan kurmaz.
 
-## Ne yapar
-- Projeyi yapay zekâ kullanmadan, dosya adlarından tanır (.env ve şifre dosyalarını okumaz). Proje değişmediyse tekrar analiz etmez.
-- Eksik ihtiyaç varsa en fazla 3 öneri gösterir: önce resmi mağaza, sonra Anthropic'in skill deposu, sonra GitHub. Her öneride kaynak, lisans, son güncelleme ve tahmini sabit token maliyeti yazar; GitHub kodunu kurmadan önce inceler.
-- Tek onayla kurar; kurulanlar SADECE açık projeye özeldir (local kapsam / proje .claude/skills).
-- Projelerim ekranı, genel eklentileri kapatma (silmeden), her değişiklikten önce yedek ve "Geri al".
-- Her sohbete ~155 token'lık sabit tasarruf talimatı ekler; büyük sohbette bir kez uyarır ve "Devir notu hazırla" tuşu sunar.
-- Ajan kuralları: 3'ten fazlası için sorar, ajanlara ucuz model seçer, limit azaldıysa yeni ajan açmaz, iki ajanın aynı dosyaya yazmasını engeller.
-
-## Kullanım
-- Tuş: **Projemi analiz et** → panelde **Onayla ve uygula**.
-- Komut: `/tasarruf`, `/tasarruf projelerim`, `/tasarruf onayla`, `/tasarruf geri al`, `/tasarruf devir`, ya da `/tasarruf bu projeye PDF okuyan bir eklenti bul`.
-- Normal cümle de olur: "kullanmadıklarımı kapat", "projelerimi göster".
+> Topluluk eklentisidir; Anthropic'in resmi ürünü değildir. (Unofficial community plugin, not affiliated with Anthropic.)
 
 ## Kurulum
-Bu klasörü `~/.claude/skills/token-yardimcisi` içine koyun; Claude Code her açılışta kendiliğinden yükler.
+
+**Claude uygulaması veya claude.ai:** [Customize > Plugins](https://claude.ai/customize/plugins) sayfasında **Add > Add marketplace** seç, `dondurmaci63/better-claude` yaz, listeden Better-Claude'u ekle. Yeni sürümlerin kendiliğinden gelmesi için **Sync automatically** seçeneğini aç.
+
+**Terminal:**
+
+```
+claude plugin install better-claude --marketplace dondurmaci63/better-claude
+```
+
+Sonra yeni bir sohbet aç.
+
+## Kullanım
+
+| Nerede | Nasıl |
+| :- | :- |
+| Code sekmesi, terminal | Mesaj kutusunun üstündeki **Projemi analiz et** tuşu ya da `/bc` |
+| claude.ai Proje sohbetleri | `/bc` ya da "projemi analiz et" yaz (tuş burada görünmez) |
+
+## Komutlar
+
+Hepsini Code sekmesinde ya da terminalde yaz. Liste her zaman `/bc yardım` ile de çıkar.
+
+| Komut | Ne yapar |
+| :- | :- |
+| `/bc` | Projeyi analiz eder, eksik varsa önerir |
+| `/bc yeniden analiz et` | Kayıtlı sonucu kullanmadan baştan bakar |
+| `/bc bul pdf` | Eklenti ya da skill arar |
+| `/bc <GitHub bağlantısı>` | Verdiğin bağlantıyı inceler |
+| `/bc plan` | Onay bekleyen değişiklikleri gösterir |
+| `/bc onayla` | Bekleyen değişiklikleri uygular |
+| `/bc iptal` | Bekleyenlerden vazgeçer |
+| `/bc reddet 1` | O öneriyi bir daha göstermez |
+| `/bc projelerim` | Projelerini ve kurulanları gösterir |
+| `/bc genel` | Bütün projelerde geçerli eklentileri gösterir |
+| `/bc kapat <ad>` | Bu projede kapatır; sonuna `genel` yazarsan hepsinde |
+| `/bc aç <ad>` | Bu projede açar; sonuna `genel` yazarsan hepsinde |
+| `/bc kaldır <ad>` | Bu projeden kaldırır |
+| `/bc kullanılmayan` | İki haftadır kullanmadıklarını bulur |
+| `/bc geri al` | Son değişikliği geri alır |
+| `/bc durum` | Sohbet doluluğunu ve kalan limiti gösterir |
+| `/bc rapor` | Önce/sonra token karşılaştırması (tahmini) |
+| `/bc devir` | Yeni sohbete geçmek için kısa not hazırlar (token harcar) |
+| `/bc claudemd` | CLAUDE.md uzunsa kısaltma önerir (token harcar) |
+| `/bc güncelle` | Yeni sürüm varsa kurar ya da nasıl kurulacağını söyler |
+| `/bc yardım` | Bu listeyi gösterir |
+
+Proje sohbetlerinde bunların beşi çalışır: `/bc`, `/bc bul <ihtiyaç>`, `/bc projelerim`, `/bc kaldır <ad>`, `/bc devir`.
+
+## Ne yapar
+
+- Projeyi dosya adlarından tanır; `.env` ve şifre dosyalarını açmaz. Proje değişmediyse yeniden analiz etmez.
+- Önce resmi mağazaya, sonra Anthropic'in skill deposuna, sonra GitHub'a bakar; en çok 3 öneri gösterir.
+- GitHub'dan gelen kodu kurmadan önce bilinen tehlikeli kalıplara karşı tarar. Bu tarama garanti değildir; tanımadığın kaynağı kurmadan önce kendin de bak.
+- Genel eklentileri silmez, kapatır. Her değişiklikten önce yedek alır, "Geri al" ile döner.
+- Her açılışta yeni sürüm var mı diye bakar (token harcamaz). Projeye kurulan skill'leri günde bir kez kontrol eder. Haber verir, onaysız kurmaz.
+- Sohbet büyüyünce uyarır ve kısa bir devir notu hazırlar.
+- Ajanları yalnızca bağımsız parçalarda kullanmaya yönlendirir; 3'ten fazlası için sorar.
+
+Tasarruf miktarı projeye göre değişir; eklentinin gösterdiği rakamlar tahminidir.
+
+## Gizlilik
+
+Kayıtlar bilgisayarında `~/.claude/token-yardimcisi` klasöründe durur. Eklenti yalnızca arama, indirme ve güncelleme kontrolü için GitHub'a bağlanır; proje dosyalarını göndermez. Aradığın kelimeler GitHub aramasına gider. Devir notunu hazırlarken sohbetin, normal kullanımdaki gibi Claude'a gider.
 
 ## Kaldırma
-`~/.claude/skills/token-yardimcisi` klasörünü silin. Kayıtlar ve yedekler `~/.claude/token-yardimcisi` içindedir; istenirse o da silinebilir.
+
+Eklentiyi Plugins sayfasından kaldır. Kayıtları da silmek istersen `~/.claude/token-yardimcisi` klasörünü sil.
+
+## Geliştirme
+
+```
+claude plugin validate .
+claude plugin test .
+```
+
+Değişiklikler: [CHANGELOG.md](CHANGELOG.md) · Lisans: [MIT](LICENSE)

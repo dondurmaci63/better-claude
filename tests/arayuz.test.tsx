@@ -41,13 +41,13 @@ function sahteFs(on: On, dosyalar: Map<string, string>, baglam: SessionContextUs
   }))
   on('session.start', (_, e) => ({ cwd: e.cwd }))
   on('session.measure', (_, e) => ({ changed: e.changed }))
-  on('command.register', () => ({ value: { command: 'tasarruf' } }))
-  on('tool.register', (_, e) => ({ value: { tool: `mcp__token-yardimcisi__${e.name}` } }))
+  on('command.register', () => ({ value: { command: 'bc' } }))
+  on('tool.register', (_, e) => ({ value: { tool: `mcp__better-claude__${e.name}` } }))
   on('ui.open', () => ({ value: { isPlaced: true } }))
 }
 
-const BAND = { plugin: 'token-yardimcisi', component: 'AbovePrompt', requestId: 'band', props: { hasSurvey: false, isCollapsed: false, isWorking: false, maxRows: 3, bodyColumns: 80, scroll: { offset: 0, bodyRows: 3 }, view: {} } } as const
-const PANEL = { plugin: 'token-yardimcisi', component: 'Pane', requestId: 'token-yardimcisi', props: { title: 'Token yardımcısı', isFocused: false, bodyColumns: 80, placement: 'dock', scroll: { offset: 0, bodyRows: 40 }, view: {} } } as const
+const BAND = { plugin: 'better-claude', component: 'AbovePrompt', requestId: 'band', props: { hasSurvey: false, isCollapsed: false, isWorking: false, maxRows: 3, bodyColumns: 80, scroll: { offset: 0, bodyRows: 3 }, view: {} } } as const
+const PANEL = { plugin: 'better-claude', component: 'Pane', requestId: 'better-claude', props: { title: 'Better-Claude', isFocused: false, bodyColumns: 80, placement: 'dock', scroll: { offset: 0, bodyRows: 40 }, view: {} } } as const
 
 test('tuş ve sayaçlar her ekranda görünür, bilgi yoksa sayı uydurmaz', async ($, on) => {
   const d = new Map([[`${EV}/.claude/token-yardimcisi/projeler.json`, JSON.stringify(kayitlar())]])

@@ -1,0 +1,12 @@
+{
+  "name": "better-claude",
+  "description": "Better-Claude eklentisinin kurulum kaynağı",
+  "owner": { "name": "dondurmaci63", "url": "https://github.com/dondurmaci63" },
+  "plugins": [
+    {
+      "name": "better-claude",
+      "source": "./",
+      "description": "Tek tuşla projeyi tanır, gereken eklenti/skill'i önerir ve kurar, token harcamasını azaltır."
+    }
+  ]
+}

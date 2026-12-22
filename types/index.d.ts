@@ -9,11 +9,13 @@ export type TyEkran = {
   mesaj: string | null
   mesgul: boolean
   surum: number
+  /** Better-Claude'un yeni sürümü; yoksa null. */
+  guncelleme: string | null
 }
 
 declare module 'claude-code' {
   interface PluginState {
-    'token-yardimcisi': {
+    'better-claude': {
       sayac: TySayac
       ekran: TyEkran
     }

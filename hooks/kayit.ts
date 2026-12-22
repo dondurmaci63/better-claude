@@ -85,6 +85,8 @@ export type Durum = {
   bozukOzellikler: string[]
   haberVerildi?: string
   sonAylikKontrol?: string
+  /** proje → kurulan skill'lerin son güncelleme kontrolü (ISO) */
+  skillKontrol?: Record<string, string>
 }
 
 export type Kullanim = {

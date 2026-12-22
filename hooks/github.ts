@@ -21,11 +21,16 @@ export function adresCoz(url: string): DepoAdresi | null {
   return { sahip: m[1]!, depo: m[2]!, ref: m[3], yol: yol || undefined }
 }
 
+/** Skill klasörünün dışına çıkabilecek yolları ("..", mutlak yol, sürücü adı) reddeder. */
+export function guvenliYol(yol: string): boolean {
+  return yol !== '' && !/^[\\/]|^[a-z]:|\0/i.test(yol) && !yol.split(/[\\/]/).some(p => p === '..' || p === '.' || p === '')
+}
+
 export type DepoBilgisi = { varsayilanDal: string; lisans: string; guncelleme: string; aciklama: string; yildiz: number }
 
 async function jsonGetir($: $, url: string): Promise<unknown> {
   const r = await $.http.fetch(url, {
-    headers: { Accept: 'application/vnd.github+json', 'User-Agent': 'token-yardimcisi' },
+    headers: { Accept: 'application/vnd.github+json', 'User-Agent': 'better-claude' },
     timeoutMs: 15_000,
   })
   if (!r.ok) throw new Error(`HTTP ${r.status}`)
@@ -37,7 +42,7 @@ export async function hamGetir($: $, a: DepoAdresi, ref: string, yol: string): P
     .split('/')
     .map(encodeURIComponent)
     .join('/')}`
-  const r = await $.http.fetch(url, { headers: { 'User-Agent': 'token-yardimcisi' }, timeoutMs: 15_000 })
+  const r = await $.http.fetch(url, { headers: { 'User-Agent': 'better-claude' }, timeoutMs: 15_000 })
   if (r.status === 404) return null
   if (!r.ok) throw new Error(`İndirilemedi (HTTP ${r.status}): ${yol}`)
   return r.text
@@ -83,7 +88,7 @@ function anilanDosyalar(skillMd: string): string[] {
   for (const m of skillMd.matchAll(/\]\(([^)\s#]+)\)/g)) s.add(m[1]!)
   for (const m of skillMd.matchAll(/`((?:scripts|reference|references|templates|assets|examples)\/[\w./-]+)`/g)) s.add(m[1]!)
   for (const m of skillMd.matchAll(/\b([\w-]+\.(?:md|py|sh|js|ts|json|txt|yaml|yml))\b/g)) if (!m[1]!.includes('SKILL')) s.add(m[1]!)
-  return [...s].filter(y => !/^(https?:|mailto:|\/|\.\.)/.test(y)).slice(0, 30)
+  return [...s].map(y => y.replace(/^\.\//, '')).filter(y => !/^(https?:|mailto:)/.test(y) && guvenliYol(y)).slice(0, 30)
 }
 
 export type SkillAdayi = {
@@ -192,6 +197,7 @@ export async function skillKur(
 ): Promise<{ klasor: string; dosyalar: KuruluDosya[] }> {
   if (oneri.kurulum.yol !== 'github-skill') throw new Error('Bu bir skill değil.')
   const k = oneri.kurulum
+  if (/^\.*$/.test(oneri.ad) || !k.dosyalar.every(guvenliYol)) throw new Error(`"${oneri.ad}" skill klasörünün dışına yazmaya çalışıyor; kurmadım.`)
   const [sahip, depo] = k.depo.split('/') as [string, string]
   const a: DepoAdresi = { sahip, depo }
   const hedef = birlestir(proje, '.claude', 'skills', oneri.ad)

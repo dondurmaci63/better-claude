@@ -6,6 +6,7 @@ import type { Degisiklik, Kurulan, Oneri, PlanAdimi, ProjeKaydi } from './kayit'
 import { projeyiTani, turAciklamasi } from './tani'
 import { eksikIhtiyaclar, ihtiyactanOneriye, ara as katalogAra } from './katalog'
 import { adresCoz, depoBilgisi, dosyalariKaldir, skillKur } from './github'
+import { skillGuncellemeleri } from './guncelleme'
 import {
   ayarGeriAl, claudeVar, eklentileriListele, geneldeAyarla, mcpKapat, projedeAyarla, sonGrup,
 } from './ayar'
@@ -44,16 +45,19 @@ export async function analizEt($: $, proje: string, zorla = false): Promise<Anal
     oneriler = r.oneriler
     notlar.push(...r.notlar)
   }
+  // Arama yapılamadıysa sonucu "tamam" diye saklama; sonraki basışta yeniden dene.
+  const aramaHatasi = notlar.some(n => /ulaşılamadı|alınamadı|yapamadım|yapılamadı|HTTP \d|fetch/i.test(n))
   await projeGuncelle($, proje, p => {
     p.turler = tani.turler
-    p.imza = tani.imza
+    p.imza = aramaHatasi ? '' : tani.imza
     p.sonAnaliz = simdi()
     p.oneriler = oneriler
     p.bekleyenPlan = planOlustur(oneriler)
     p.notlar = notlar
   })
   satirlar.push(`📁 ${kayit.ad}: ${tur}.`)
-  if (oneriler.length === 0) satirlar.push('✅ Eksik bir ihtiyaç bulmadım; hiçbir şey kurulmayacak.')
+  if (aramaHatasi) satirlar.push('⚠️ Arama tamamlanamadı; internet gelince tuşa yeniden bas.')
+  else if (oneriler.length === 0) satirlar.push('✅ Eksik bir ihtiyaç bulmadım; hiçbir şey kurulmayacak.')
   satirlar.push(...notlar.map(n => `ℹ️ ${n}`))
   satirlar.push(...ekNotlar(tani.claudeMdSatir))
   return { metin: satirlar.join('\n'), oneriler, tekrar: false }
@@ -98,7 +102,7 @@ export async function istekleAra($: $, proje: string, istek: string, githubUrl?:
   const metin = [
     oneriler.length ? oneriler.map(oneriMetni).join('\n\n') : '',
     notlar.map(n => `ℹ️ ${n}`).join('\n'),
-    guvenli.length ? '\n' + planMetni(planOlustur(guvenli)) + '\nOnay için: "Onayla ve kur" tuşu ya da /tasarruf onayla' : '',
+    guvenli.length ? '\n' + planMetni(planOlustur(guvenli)) + '\nOnay için: "Onayla ve kur" tuşu ya da /bc onayla' : '',
   ]
     .filter(Boolean)
     .join('\n')
@@ -190,6 +194,7 @@ export async function planiUygula($: $, proje: string): Promise<string> {
           continue
         }
         const r = await $.process.run(['claude', 'plugin', 'uninstall', adim.eklenti, '--scope', 'local', '--json'], { cwd: proje, timeoutMs: 120_000 })
+        if (r.exitCode === 0) await projeGuncelle($, proje, p => void (p.kurulanlar = p.kurulanlar.filter(k => (k.eklentiKimligi ?? k.ad) !== adim.eklenti)))
         rapor.push(r.exitCode === 0 ? `• ${adim.eklenti} bu projeden kaldırıldı.` : `• ${adim.eklenti} kaldırılamadı: ${r.stderr.slice(-160)}`)
       }
     }
@@ -353,13 +358,7 @@ export async function aylikKontrol($: $, proje: string): Promise<string[]> {
   if (gunFarki(d.sonAylikKontrol) < 30) return []
   const satir: string[] = []
   const p = await projeOku($, proje)
-  for (const k of p.kurulanlar.filter(x => x.tur === 'skill')) {
-    const a = adresCoz(k.kaynak.replace(/^github\.com\//, ''))
-    if (!a) continue
-    const b = await depoBilgisi($, a)
-    const kurulan = /\((\d{4}-\d{2}-\d{2})\)/.exec(k.surum)?.[1]
-    if (kurulan && b.guncelleme !== 'bilinmiyor' && b.guncelleme > kurulan) satir.push(`🔔 ${k.ad} için yeni sürüm var (${b.guncelleme}). Onayın olmadan kurmam.`)
-  }
+  satir.push(...(await skillGuncellemeleri($, proje)))
   const eskiler = p.kurulanlar.filter(x => gunFarki(x.tarih) >= 14).length
   if (eskiler) satir.push(`🗓️ Aylık kontrol: ${eskiler} eklenti/skill 2 haftadan eski. Fayda göstermeyenleri görmek için "Kullanmadıklarımı göster" tuşuna bas.`)
   await durumGuncelle($, x => void (x.sonAylikKontrol = simdi()))

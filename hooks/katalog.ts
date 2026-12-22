@@ -272,7 +272,7 @@ export async function ara($: $, istek: string, reddedilen: string[], enFazla = 3
   try {
     const q = encodeURIComponent(`${kelimeler.slice(0, 3).join(' ')} SKILL.md claude in:name,description,readme`)
     const r = await $.http.fetch(`https://api.github.com/search/repositories?q=${q}&sort=stars&per_page=6`, {
-      headers: { Accept: 'application/vnd.github+json', 'User-Agent': 'token-yardimcisi' },
+      headers: { Accept: 'application/vnd.github+json', 'User-Agent': 'better-claude' },
       timeoutMs: 15_000,
     })
     if (!r.ok) throw new Error(`GitHub araması yapılamadı (HTTP ${r.status}).`)

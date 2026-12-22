@@ -3,7 +3,10 @@ import type { EngineInterface } from 'claude-code'
 
 type $ = EngineInterface
 
-export const MOD = 'token-yardimcisi'
+/** Eklentinin adı; plugin.json'daki "name" ile aynı olmak zorunda (durum ve araç adları buna bağlı). */
+export const MOD = 'better-claude'
+/** Kayıt klasörü ve eski ad: 1.0.0 kayıtları kaybolmasın diye değişmedi. */
+export const ESKI_AD = 'token-yardimcisi'
 
 export function birlestir(...parcalar: string[]): string {
   const ilk = parcalar[0] ?? ''
@@ -38,7 +41,7 @@ export async function ev($: $): Promise<string> {
 }
 
 export async function veriKlasoru($: $): Promise<string> {
-  return birlestir(await ev($), '.claude', MOD)
+  return birlestir(await ev($), '.claude', ESKI_AD)
 }
 
 export function bugun(): string {

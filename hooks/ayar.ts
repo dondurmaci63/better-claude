@@ -1,7 +1,7 @@
 // Ayar değişiklikleri: her değişiklikten önce yedek, bozuk dosyaya asla yazma,
 // "geri al" sadece bu eklentinin yaptığını ve sonradan değişmemiş olanı geri alır.
 import type { EngineInterface } from 'claude-code'
-import { birlestir, esit, ev, jsonGuncelle, jsonOku, simdi, MOD } from './ortak'
+import { birlestir, esit, ev, jsonGuncelle, jsonOku, simdi, ESKI_AD, MOD } from './ortak'
 import { genelGuncelle, kayitlariOku, projeGuncelle, yedekAl } from './kayit'
 import type { Degisiklik } from './kayit'
 
@@ -39,7 +39,7 @@ function anahtarYaz(o: Record<string, unknown>, anahtar: string[], deger: unknow
 
 /** Yasaklı hedefler: kendisi, kuruluşun zorunlu eklentileri, yerleşik parçalar. */
 export async function dokunulmazMi($: $, eklenti: string): Promise<string | null> {
-  if (eklenti.startsWith(MOD)) return 'Kendimi kapatamam.'
+  if ([MOD, ESKI_AD].includes(eklenti.split('@')[0]!)) return 'Kendimi kapatamam.'
   if (eklenti.endsWith('@builtin') || eklenti.startsWith('cc-plugin-')) return 'Claude’un yerleşik parçası; dokunmuyorum.'
   try {
     const politika = (await $.settings.read({ source: 'policy' })) as { enabledPlugins?: Record<string, unknown> }
@@ -198,8 +198,8 @@ export async function ayarGeriAl($: $, d: Extract<Degisiklik, { tur: 'ayar' }>):
 
 export async function sonGrup($: $, proje: string): Promise<{ grup: string; kapsam: 'proje' | 'genel' } | null> {
   const k = await kayitlariOku($)
-  void proje
-  const p = Object.values(k.projeler).flatMap(x => x.degisiklikler).sort((a, b) => (a.zaman < b.zaman ? -1 : 1))
+  // Sadece bu projenin (ve genelin) değişiklikleri: başka projeninkini geri alma.
+  const p = [...(k.projeler[proje]?.degisiklikler ?? [])].sort((a, b) => (a.zaman < b.zaman ? -1 : 1))
   const sonP = p[p.length - 1]
   const sonG = k.genel.degisiklikler[k.genel.degisiklikler.length - 1]
   if (!sonP && !sonG) return null

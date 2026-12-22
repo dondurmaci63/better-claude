@@ -1,11 +1,12 @@
 {
   "name": "better-claude",
-  "version": "1.0.0",
+  "displayName": "Better-Claude",
+  "version": "1.1.0",
   "description": "Tek tuşla projeyi tanır, gereken eklenti/skill'i önerir ve kurar, token harcamasını azaltır.",
-  "types": "./types/index.d.ts",
-  "author": {
-    "name": "token-yardimcisi"
-  },
+  "author": { "name": "dondurmaci63", "url": "https://github.com/dondurmaci63" },
+  "homepage": "https://github.com/dondurmaci63/better-claude",
+  "repository": "https://github.com/dondurmaci63/better-claude",
+  "network": { "hosts": ["api.github.com", "raw.githubusercontent.com"] },
   "license": "MIT",
-  "displayName": "Better-Claude"
+  "types": "./types/index.d.ts"
 }
