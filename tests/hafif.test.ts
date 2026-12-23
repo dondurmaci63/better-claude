@@ -72,3 +72,19 @@ test('içindekiler uzun dosyada seyrelir; pdf ve resim bölünmez', () => {
 })
 
 test('ekip komutu sayılır', () => expect(komutTuru('ekip siteme form ekle')).toBe('ekip'))
+
+test('kalıcı ekip kuruluysa sınır 5, değilse 3', async ($, on) => {
+  const o: object[] = []
+  mock.clock(on)
+  mock.env(on, { CLAUDE_CODE_PROJECTS_SESSION: '1' })
+  on('fs.exists', (_, e) => ({ value: e.path.endsWith('/projem/ekip.md') }))
+  on('session.usage', () => ({ value: { startedAt: 0, context: { window: 200000 }, rateLimits: [] } }))
+  on('tool.call', (_, e) => {
+    o.push(e)
+    return { result: 'tamam' } as never
+  })
+  for (let i = 0; i < 5; i++) await $.tool.call({ tool: 'Agent', description: `p${i}`, prompt: 'x', subagent_type: 'better-claude:usta' })
+  const r = await $.tool.call({ tool: 'Agent', description: 'p6', prompt: 'x', subagent_type: 'better-claude:usta' })
+  expect(o.length).toBe(5)
+  expect('deny' in r && r.deny).toContain('5 ajan')
+})

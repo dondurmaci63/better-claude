@@ -1,18 +1,38 @@
 # Başla, analiz, bul, ekle
 
 ## Başla
-Kullanıcı Projeyi bir kez kurup unutmak istiyor. Soruları biriktirme, en iyi seçimi kendin yap ve hepsini **tek listede, tek onayla** sun.
-1. Analiz'in 1-2. adımlarıyla Projeyi baştan tanı. Amacı hiçbir yerden anlaşılmıyorsa yalnızca bunu sor. Daha önce kurulduysa yalnızca yeni farkları sun.
-2. **Eksik skill**: en çok 3 ihtiyaç için Bul'un 1-6. adımlarını yap (ayrı onay isteme).
-3. **Gerekmeyen bağlayıcı**: `baglayici.md` dosyasındaki gibi, kapatılacakları nedeniyle seç. Emin olmadığını açık bırak ve belirt.
-4. **Eksik bağlayıcı ya da eklenti**: yalnızca Projenin açıkça ihtiyacı varsa `SearchMcpRegistry` ve `SearchPlugins` ile ara, en çok 2 öner. Bunlar hesabın tamamına eklenir ve kullanıcının kendi tıklaması gerekir; listede ayrı göster.
-5. **Tasarruf**: hafıza indeksinde eskimiş ya da tekrar eden satır varsa kısaltma öner (**incele hafıza**). Kısa okuma, kısa cevap ve ajan sınırı kuralları eklentiyle her işte zaten açık; hafızaya yeniden yazma.
-6. Hepsini Bekleyen'e numaralı yaz ve kısa listeyi göster: Eklenecek · Kapatılacak · Kısaltılacak · Senin tıklaman gerekenler. Resmi depo dışındaki her skill'in kaynağını ve inceleme sonucunu yaz. Tek onay iste: "Hepsini uygula" / "Bazılarını seçeyim" / "Vazgeç". Yapılacak bir şey yoksa "Projen hazır" de ve bitir.
-7. Onaydan sonra 2, 3 ve 5'i uygula, her birini yeniden okuyup doğrula. Biri başarısızsa diğerlerine devam et ve söyle. Hesaba eklenecekler için `SuggestConnectors` ya da `SuggestPluginInstall` kartını göster.
-8. `kayit.md`ye yaz, en çok 6 satırlık sonuç ver. "Yeni işlerde geçerli, geri almak için `/bc geri`" de. **Başla** tek değişiklik sayılır: geri al hepsini geri alır.
+Kullanıcı `/bc` yazıp unutmak istiyor: en iyi düzeni **kendin seç, hemen uygula, sonra ne yaptığını söyle**. Yalnızca geri alınabilen ve bu Projede kalan işleri sormadan yap; gerisini sona bırak.
+1. Analiz'in 1-2. adımlarıyla Projeyi baştan tanı. Amacı hiçbir yerden anlaşılmıyorsa yalnızca bunu sor. Daha önce kurulduysa yalnızca eksik ya da değişen kısmı yap.
+2. **Ekip (sormadan)**: `DEPO/ekip.md` yoksa ya da Proje değiştiyse aşağıdaki **Ekip kur**.
+3. **Gerekmeyen bağlayıcı (sormadan)**: `baglayici.md`deki gibi, Projenin amacıyla açıkça ilgisiz olanları bu Projede kapat. Şunlara dokunma ve belirt: emin olmadıkların, kullanıcının daha önce açtığı, zamanlanmış bir işin kullanıyor olabileceği.
+4. **Hafıza (sormadan)**: `MEMORY.md`yi önce `DEPO/yedek/`e kopyala, sonra yalnızca birebir tekrar eden satırları birleştir. Anlam değiştirebilecek kısaltmayı 6. adıma yaz.
+5. **Hafif çalışma**: kullanıcı kapatmadıysa zaten açık; dokunma.
+6. **Onay isteyenler**: dışarıdan skill (en çok 3 ihtiyaç için Bul'un 1-6. adımları; önce better-claude'un kendi yeteneklerine bak, `yetenek/LISTE.md`), hafıza kısaltması, hesaba eklenecek bağlayıcı ya da eklenti (yalnızca açıkça gerekliyse, en çok 2). Bekleyen'e numaralı yaz. Yoksa hiç sözünü etme.
+7. Yazdıklarını yeniden okuyup doğrula. Biri başarısızsa diğerlerine devam et ve söyle. `kayit.md`de Değişiklikler'e **tek değişiklik** olarak yaz; `/bc geri` hepsini geri alır.
+8. En çok 10 satırlık sonuç: kurulan ekip (bölüm ve kısa görevi), kapatılanlar, varsa tek soruyla onay bekleyenler. "Bundan sonra işini normal yaz, büyükse ekip kendiliğinden çalışır; yeni işlerde geçerli. Geri almak için `/bc geri`" de.
+
+## Ekip kur
+Kalıcı ekip dosyası bu Projenin "şirketidir": her yeni iş onu okur. Claude yönetici, gerisi çalışandır. `yetenek/LISTE.md`deki bölümlerden yalnızca bu Projede gerçekten işi olanları al (genelde 2-4). `DEPO/ekip.md`yi yaz, en çok 40 satır:
+```
+# Ekip: <Proje>
+Amaç: tek cümle
+Bitti demek için: bu Projede her işte geçerli denetimler (komut ya da görülecek sonuç)
+
+| Bölüm | Hangi işte | Kim | Yetenek | Nasıl denenir |
+| :- | :- | :- | :- | :- |
+| Video | kesme, altyazı | usta | kurgu.md | ffprobe ve kare resmi |
+| Denetim | biten iş | denetci | - | yukarıdaki denetimler |
+
+Bilinmesi gerekenler: önemli dosya ve klasör adları, kararlar, kullanıcının tercihleri (en çok 8 satır)
+Onay isteyenler: yayın, silme, ödeme, dışarı mesaj, ...
+```
+- Yalnızca gördüğün bilgiyi yaz; bilmediğin yeri "bilinmiyor" bırak. Şifre, hesap adı, kişisel bilgi yazma.
+- Kim: `kasif`, `usta`, `denetci`. Denetim bölümü her ekipte olur.
+- Projeye uygun yetenek yoksa `-` yaz; önemliyse 6. adımda dışarıdan skill öner.
+- Dosya varsa kullanıcının elle yazdığı satırları koru. Kaldırmak: `/bc sil ekip` (dosyayı `yedek/`e taşı).
 
 ## Analiz (varsayılan)
-1. `kayit.md` varsa oku. Proje değişmediyse kayıttaki sonucu söyle, yeniden tarama yapma.
+1. `kayit.md` varsa oku. `DEPO/ekip.md` yoksa önce **Ekip kur** (sormadan). Proje değişmediyse kayıttaki sonucu söyle, yeniden tarama yapma.
 2. Projeyi hafıza indeksinden, proje talimatlarından ve dosya ADLARINDAN tanı (`ls`, en çok 2 seviye). Dosya içeriği olarak yalnızca `package.json`, `pyproject.toml` gibi tek ayar dosyasını oku. `.env`, anahtar ve şifre dosyalarını açma.
 3. Gerçek bir eksik yoksa "Eksik yok" de ve bitir. Varsa en çok 3 ihtiyaç için **Bul** adımına geç. Reddedilenleri tekrar önerme. Projeye açıkça gerekmeyen bağlı bağlayıcı varsa `baglayici.md` adımıyla kapatmayı öner.
 4. Sonunda **güncelle** kontrolünü yap; yalnızca yeni sürüm varsa tek satır ekle.

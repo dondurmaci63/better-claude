@@ -8,12 +8,14 @@
 | `better-claude:usta` | bir parçayı yazmak ve denemek | sonnet |
 | `better-claude:denetci` | bitmiş işi taze gözle denetlemek | sonnet |
 
+Proje sohbetinde `DEPO/ekip.md` varsa önce onu oku: bölümler, denetimler, onay isteyenler ve yetenek dosyaları orada seçilmiştir. Kullanıcı `/bc ekip` yazmasa da 8 ve üzeri adımlık her işte bu düzenle çalış. İş sırasında herkese lazım olacak yeni bir bilgi öğrenirsen "Bilinmesi gerekenler"e tek satır ekle, eskiyeni sil.
+
 ## Kaç kişi?
 
-- 1-7 adımlık iş: ekip kurma, kendin yap ve bunu söyle.
+- 1-7 adımlık iş: ekip çağırma, kendin yap.
 - Orta iş: 1 usta (gerekirse önce 1 kâşif), sonunda denetçi.
 - Birbirinden bağımsız parçalar: her parçaya 1 usta, aynı anda. İki kişi aynı dosyaya dokunmaz. Bağımlı parçalar sırayla gider.
-- Toplam en çok 3 kişi. Fazlası gerekiyorsa nedenini yazıp onay al.
+- Toplam en çok 3 kişi, kalıcı ekip kuruluysa 5. Fazlası gerekiyorsa nedenini yazıp onay al.
 - Kişi başı en az 8 adımlık iş ver; daha küçükleri birleştir. Bu ajan türleri yoksa `Explore` (haiku) ve `general-purpose` (sonnet) kullan.
 
 ## Akış

@@ -44,3 +44,7 @@ export const PROJE_TALIMATI =
   'Send independent tool calls together and pipe long output through grep/tail: every extra step re-reads the whole thread. ' +
   IS_KURALI +
   'The user installed this plugin to have work split when that is cheaper: an agent starts with a small context, this thread does not. Do jobs of up to 7 steps yourself; hand a self-contained part of 8+ steps to one agent, better-claude:kasif (search/read/research), better-claude:usta (build and check) or better-claude:denetci (review a finished change), with a short brief, and do not redo its work. No agents for dependent steps.'
+
+/** `/bc` ile kurulan kalıcı ekip dosyası varsa eklenir. */
+export const EKIP_TALIMATI =
+  ' The user set up a standing team for this Project and wants it used without asking: before a job of 8+ steps read /mnt/project-files/projem/ekip.md and <plugin>/skills/projem/ekip.md, then act as the captain described there. Small jobs and questions: answer directly, do not open these files.'

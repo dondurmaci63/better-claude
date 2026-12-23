@@ -1,6 +1,6 @@
 # Better-Claude
 
-Claude için eklenti yardımcısı: projeni tanır, gereken eklenti ve skill'leri bulur, yalnızca o projeye kurar ve token harcamasını azaltmaya çalışır. Hiçbir şeyi onayın olmadan kurmaz.
+Claude için eklenti yardımcısı: projeni tanır, gereken eklenti ve skill'leri bulur, yalnızca o projeye kurar ve token harcamasını azaltmaya çalışır. Dışarıdan hiçbir şeyi onayın olmadan kurmaz.
 
 > Topluluk eklentisidir; Anthropic'in resmi ürünü değildir. (Unofficial community plugin, not affiliated with Anthropic.)
 
@@ -29,7 +29,7 @@ Liste her zaman `/bc yardım` ile de çıkar. Proje sohbetlerindeki farklar tabl
 
 | Komut | Ne yapar |
 | :- | :- |
-| `/bc` | projene bak, eksikleri ve gereksizleri tek listede öner |
+| `/bc` | Proje sohbetinde: projeyi düzenle ve ekibini kur. Code'da: eksikleri ve gereksizleri tek listede öner |
 | `/bc bul <istek>` | skill ya da eklenti ara (istek serbest yazı ya da GitHub bağlantısı) |
 | `/bc incele <ne>` | kod, ekran, harita, hafıza ya da serbest yazı |
 | `/bc ekip <iş>` | işi araştıran, yapan ve denetleyen küçük bir ekiple bitir |
@@ -51,7 +51,7 @@ Liste her zaman `/bc yardım` ile de çıkar. Proje sohbetlerindeki farklar tabl
 **Proje sohbetlerinde** komutların çoğu çalışır, farklar şunlar:
 
 - **Hafif çalışma** kendiliğinden açıktır: seyrek kullanılan araçların tanımı gerektiğinde yüklenir, skill listesi kısaltılır, 16.000 karakteri aşan çıktıların ortası çıkarılır (baş, son ve hata satırları kalır). 24.000 karakteri aşan kod ve veri dosyalarında önce ilk 60 satır ve içindekiler listesi gelir. Sohbet yaklaşık 140 bin token olunca Claude Code eskiyi kendi özetine çevirir (uygulamanın sınırı daha yüksektir; eklenti bu oturumda `CLAUDE_CODE_AUTO_COMPACT_WINDOW` değerini düşürür, senin yazdığın değere dokunmaz). 40 ve üzeri kod dosyası olan deponun haritası arka planda Projenin `projem/` klasörüne yazılır. Bir şey eksik gelirse `/bc kapat hafif` ile o Projede kapatabilirsin.
-- İlk `/bc` skill'leri, gerekmeyen bağlayıcıları ve uzun hafızayı birlikte ele alır; tek onayla uygular.
+- `/bc` sormadan şunları yapar: projeye uygun kalıcı ekibi kurar, açıkça ilgisiz bağlayıcıları o Projede gizler, hafızadaki tekrarları yedek alarak birleştirir. `/bc geri` hepsini geri alır. Dışarıdan skill eklemek ve hesabını değiştirmek için yine onayını ister.
 - Yalnızca skill eklenebilir; claude.ai tek bir Projeye eklenti kurmaya izin vermez.
 - `sil` yalnızca o Projeye eklenen skill'ler, `kapat` ve `aç` bunlar ve bağlayıcılar içindir. Hesaptaki eklentiler [Plugins sayfasından](https://claude.ai/customize/plugins) yönetilir.
 - `/bc kapat`, `/bc kapat vercel`, `/bc aç vercel`: hesabına bağlı Canva, Gmail, Vercel gibi bağlayıcıları yalnızca o Projede gizler. Hesap bağlantısı durur, diğer Projeler etkilenmez; değişiklik yeni işlerde geçerli olur. Aynı bağlayıcıyı iki hesapla bağladıysan ikisi birden kapanır; birini açık bırakmak istersen yaz.
@@ -88,7 +88,7 @@ Tasarruf miktarı projeye göre değişir; eklentinin gösterdiği rakamlar tahm
 | usta | bir parçayı yapar ve dener | Sonnet |
 | denetçi | biten işi taze gözle denetler; dosya değiştirmez | Sonnet |
 
-Yardımcılar yalnızca işe uyan yeteneği okur: plan, hata bulma, test, tasarım, metin, kısa video, video kurgu, SEO, araştırma. Küçük işte ekip kurulmaz. Yayınlama, silme ve dışarı mesaj yine senin onayını ister.
+Yardımcılar yalnızca işe uyan yeteneği okur: plan, hata bulma, test, tasarım, metin, kısa video, video kurgu, SEO, araştırma. Küçük işte ekip çağrılmaz. Proje sohbetinde `/bc` bir kez yazılınca ekip o Projede kalıcı olur (`projem/ekip.md`) ve büyük işlerde komut yazmadan çalışır; bu durumda sınır 3 yerine 5 yardımcıdır. Yayınlama, silme ve dışarı mesaj yine senin onayını ister.
 
 ### Ne kadar tasarruf?
 

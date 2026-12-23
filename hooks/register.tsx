@@ -1,7 +1,7 @@
 import { atom, read, update } from 'claude-code'
 import type { EngineInterface, Register } from 'claude-code'
 import type { TyEkran, TySayac } from '../types'
-import { PROJE_TALIMATI, SABIT_TALIMAT, YARDIM } from './metin'
+import { EKIP_TALIMATI, PROJE_TALIMATI, SABIT_TALIMAT, YARDIM } from './metin'
 import { birlestir, bugun, hataMetni, kisalt, projeSohbetiMi, simdi, veriKlasoru, MOD } from './ortak'
 import {
   durumGuncelle, durumOku, kullanimGuncelle, projeGuncelle, projeOku, yedekAl,
@@ -18,7 +18,7 @@ import { arttir, hataTuru, komutTuru, mesajdakiKomut } from './sayim'
 import type { Sayim } from './sayim'
 import { kisaltilirMi, seyrekMi, skillListesiKisalt, sonucKisalt } from './hafif'
 import { BAS_SATIR, OKUMA_SINIRI, daraltilirMi, okumaNotu } from './okuma'
-import { OZET_TALIMATI, erkenOzet, haritalariHazirla } from './arkaplan'
+import { OZET_TALIMATI, ekipKuruluMu, erkenOzet, haritalariHazirla } from './arkaplan'
 import { acilisKontrolu, guncelle } from './guncelleme'
 import {
   analizEt, aylikKontrol, eskiDevirNotlariniSil, geriAl, istekleAra, kullanilmayanlar, oneriMetni,
@@ -397,6 +397,7 @@ export const register: Register = on => {
   let onbellekUyarildi = false
   // Sohbet boyunca aynı kalır (değişirse önbellek bozulur); değişiklik yeni işte geçerli olur.
   let baglayicilar: Promise<BaglayiciAyari> | null = null
+  let ekip: Promise<boolean> | null = null
   // Proje sohbetinde gizlenen araçlar (tasarruf tahmini için)
   const gizlenen = new Set<string>()
   // Hafif çalışmanın çıkardığı karakterler: ertelenen araç tanımları, kısalan skill listesi ve çıktılar
@@ -551,7 +552,8 @@ export const register: Register = on => {
     let text = SABIT_TALIMAT
     if (await projeSohbetiMi($)) {
       const { kapali, acik } = await (baglayicilar ??= baglayiciAyari($))
-      text = PROJE_TALIMATI.replace('<plugin>', $.plugin.root) + (kapali.length ? ` Connectors the user turned off for this Project (do not use or offer to connect; "/bc aç <name>" turns one back on): ${kapali.join(', ')}.${acik.length ? ` Still on: ${acik.join(', ')}.` : ''}` : '')
+      const kurallar = PROJE_TALIMATI + ((await (ekip ??= ekipKuruluMu($))) ? EKIP_TALIMATI : '')
+      text = kurallar.replaceAll('<plugin>', $.plugin.root) + (kapali.length ? ` Connectors the user turned off for this Project (do not use or offer to connect; "/bc aç <name>" turns one back on): ${kapali.join(', ')}.${acik.length ? ` Still on: ${acik.join(', ')}.` : ''}` : '')
     }
     return { sections: [...r.sections, { id: `${MOD}:kurallar`, text, scope: 'session' as const }] }
   })
@@ -675,12 +677,14 @@ export const register: Register = on => {
         if (dusuk) return { deny: `Limitin azaldı (${dusuk.kind} %${dusuk.percentUsed} dolu). Yeni ajan açmıyorum; işi ana sohbette bitir.` }
         anahtar = kisalt(String(e.description ?? '').toLowerCase(), 60)
         if ((basarisiz.get(anahtar) ?? 0) >= 2) return { deny: 'Bu ajan iki kez başarısız oldu; tekrar deneme, işi ana sohbette bitir.' }
-        if (turAjan + 1 > 3 && !fazlaOnay && (await projeSohbetiMi($))) {
+        const proje = await projeSohbetiMi($)
+        const sinir = proje && (await (ekip ??= ekipKuruluMu($))) ? 5 : 3
+        if (turAjan + 1 > sinir && !fazlaOnay && proje) {
           // Burada soru penceresi açılamaz: bir kez durdur, onayı Claude thread'de alsın.
           fazlaOnay = true
-          return { deny: '3 ajan sınırı: kullanıcı bu iş için daha fazlasını onayladıysa yeniden dene. Onaylamadıysa nedenini ve maliyetini yazıp onay iste ya da mevcut ajanlarla bitir.' }
+          return { deny: sinir + ' ajan sınırı: kullanıcı bu iş için daha fazlasını onayladıysa yeniden dene. Onaylamadıysa nedenini ve maliyetini yazıp onay iste ya da mevcut ajanlarla bitir.' }
         }
-        if (turAjan + 1 > 3 && !fazlaOnay) {
+        if (turAjan + 1 > sinir && !fazlaOnay) {
           let cevap = ''
           try {
             cevap = await $.ui.ask(

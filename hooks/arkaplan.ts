@@ -30,6 +30,11 @@ export const OZET_TALIMATI =
   'Keep in one line each: what was already told to the user, what was tried and failed, and the next step. ' +
   'Name note files (such as ekip/*.md) instead of repeating them. Drop file contents, long tool output and finished side topics.'
 
+/** `/bc` bu Projeye kalıcı ekip kurmuş mu? */
+export async function ekipKuruluMu($: $): Promise<boolean> {
+  return $.fs.exists(`${ustKlasor(BAGLAYICI_DOSYASI)}/ekip.md`).catch(() => false)
+}
+
 const EN_AZ_DOSYA = 40
 const KOD = /\.(ts|tsx|js|jsx|mjs|cjs|vue|svelte|py|go|rs|rb|php|java|kt|cs|swift|dart|scala|c|h|cc|cpp|hpp)$/i
 
