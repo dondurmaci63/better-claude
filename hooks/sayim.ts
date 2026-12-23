@@ -33,6 +33,7 @@ const KOMUTLAR: [RegExp, string][] = [
   [/^(incele )?(haf[ıi]za|claude\.?md)/, 'hafiza'],
   [/^g[üu]ncelle/, 'guncelle'],
   [/^(bul|ara)( |$)|github\.com\/|(^| )(bul|öner)$/, 'bul'],
+  [/^ekip/, 'ekip'],
   [/^(incele|sadele[şs]tir|tasar[ıi]m|harita)/, 'incele'],
 ]
 

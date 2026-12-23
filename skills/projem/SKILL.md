@@ -1,16 +1,16 @@
 ---
 name: projem
-description: Better-Claude'un Proje sohbeti komutları. "/bc" ile başlayan her mesajda (/bc, /bc yardım, /bc bul ...) ve "projemi hazırla/analiz et", "bu projeye ... bul", "eklediklerini göster/kapat/kaldır", "bu projede Canva/Vercel kapat", "devir notu", "kodu sadeleştir", "ekranı/tasarımı denetle", "kod haritası çıkar" denince kullan.
-argument-hint: "[bul <istek> | incele <ne> | onayla | liste | aç/kapat <ad> | geri | devir | yardım]"
+description: Better-Claude'un Proje sohbeti komutları. "/bc" ile başlayan her mesajda (/bc, /bc yardım, /bc bul ...) ve "projemi hazırla/analiz et", "bu projeye ... bul", "eklediklerini göster/kapat/kaldır", "bu projede Canva/Vercel kapat", "devir notu", "kodu sadeleştir", "ekranı/tasarımı denetle", "kod haritası çıkar", "ekip kur/ekiple yap" denince kullan.
+argument-hint: "[bul <istek> | ekip <iş> | incele <ne> | onayla | liste | aç/kapat <ad> | geri | devir | yardım]"
 ---
 
 # Projem
 
 claude.ai Proje sohbetleri için Better-Claude. Basit, kısa Türkçe konuş. İstek: $ARGUMENTS. Bu boşsa kullanıcının mesajında `/bc`den sonra yazana bak; o da boşsa analiz yap. **Her komutun sonucunu thread'e mesaj olarak gönder; cevapsız bitirme.**
 
-**incele** (kod, ekran, harita) her yerde çalışır. Diğerleri için: `/mnt/project-files/` yoksa Proje thread'inde değilsin; Code sekmesindeki `/bc` komutunu öner ve dur. Projenin ana sohbetindeysen ve dosya araçların yoksa işi bir thread'e ver.
+**ekip** ve **incele** (kod, ekran, harita) her yerde çalışır. Diğerleri için: `/mnt/project-files/` yoksa Proje thread'inde değilsin; Code sekmesindeki `/bc` komutunu öner ve dur. Projenin ana sohbetindeysen ve dosya araçların yoksa işi bir thread'e ver.
 
-DEPO = `/mnt/project-files/projem/`: `skills/<ad>/`, `yedek/`, `olcum/` (eklenti yazar, elleme), `rapor.json`, `baglayicilar.json` ve `kayit.md`. Her `/bc` mesajı ayrı bir thread'de çalışabilir, bu yüzden aklında tutma, `kayit.md`ye yaz. Başlıkları: Son analiz · Bekleyen (numaralı öneri ya da değişiklik: ad, kaynak, commit, ne yapılacağı) · Eklenenler (ad, kaynak, commit, tarih, dosyalar, açık/kapalı, hafıza satırı) · Reddedilenler · Değişiklikler (son 10, geri almak için).
+DEPO = `/mnt/project-files/projem/`: `skills/<ad>/`, `yedek/`, `olcum/` ve `harita-<depo>.md` (eklenti yazar), `ekip/` (ortak iş notları), `rapor.json`, `baglayicilar.json` ve `kayit.md`. Her `/bc` mesajı ayrı bir thread'de çalışabilir, bu yüzden aklında tutma, `kayit.md`ye yaz. Başlıkları: Son analiz · Bekleyen (numaralı öneri ya da değişiklik: ad, kaynak, commit, ne yapılacağı) · Eklenenler (ad, kaynak, commit, tarih, dosyalar, açık/kapalı, hafıza satırı) · Reddedilenler · Değişiklikler (son 10, geri almak için).
 
 ## Komutlar
 
@@ -20,6 +20,7 @@ DEPO = `/mnt/project-files/projem/`: `skills/<ad>/`, `yedek/`, `olcum/` (eklenti
 /bc : projene bak, eksikleri ve gereksizleri tek listede öner
 /bc bul <istek> : skill ya da eklenti ara (istek serbest yazı ya da GitHub bağlantısı)
 /bc incele <ne> : kod, ekran, harita, hafıza ya da serbest yazı
+/bc ekip <iş> : işi araştıran, yapan ve denetleyen küçük bir ekiple bitir
 /bc onayla : önerileri uygula (yalnızca biri: onayla 1)
 /bc iptal : önerilerden vazgeç (bir daha gösterme: iptal 1)
 /bc liste : eklenenler, kapalılar ve bekleyenler
@@ -36,6 +37,7 @@ DEPO = `/mnt/project-files/projem/`: `skills/<ad>/`, `yedek/`, `olcum/` (eklenti
 Örnekler:
 /bc bul pdf okuyan bir şey
 /bc incele giriş sayfası telefonda bozuk mu
+/bc ekip siteme iletişim formu ekle
 /bc kapat canva
 ```
 
@@ -45,6 +47,7 @@ DEPO = `/mnt/project-files/projem/`: `skills/<ad>/`, `yedek/`, `olcum/` (eklenti
 | :- | :- | :- |
 | boş | başla, yeniden analiz et | `kurulum.md` |
 | bul, onayla | GitHub bağlantısı | `kurulum.md` |
+| ekip | | `ekip.md` |
 | incele kod (ya da yalnızca "incele") | sadeleştir | `kod.md` |
 | incele ekran, sayfa, tasarım | tasarım | `ekran.md` |
 | incele harita | harita, harita sil | `harita.md` |

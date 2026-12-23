@@ -32,6 +32,7 @@ Liste her zaman `/bc yardım` ile de çıkar. Proje sohbetlerindeki farklar tabl
 | `/bc` | projene bak, eksikleri ve gereksizleri tek listede öner |
 | `/bc bul <istek>` | skill ya da eklenti ara (istek serbest yazı ya da GitHub bağlantısı) |
 | `/bc incele <ne>` | kod, ekran, harita, hafıza ya da serbest yazı |
+| `/bc ekip <iş>` | işi araştıran, yapan ve denetleyen küçük bir ekiple bitir |
 | `/bc onayla` | önerileri uygula (yalnızca biri: onayla 1) |
 | `/bc iptal` | önerilerden vazgeç (bir daha gösterme: iptal 1) |
 | `/bc liste` | eklenenler, kapalılar ve bekleyenler |
@@ -49,7 +50,7 @@ Liste her zaman `/bc yardım` ile de çıkar. Proje sohbetlerindeki farklar tabl
 
 **Proje sohbetlerinde** komutların çoğu çalışır, farklar şunlar:
 
-- **Hafif çalışma** kendiliğinden açıktır: seyrek kullanılan araçların tanımı gerektiğinde yüklenir, skill listesi kısaltılır, 16.000 karakteri aşan çıktıların ortası çıkarılır (baş, son ve hata satırları kalır). Bir şey eksik gelirse `/bc kapat hafif` ile o Projede kapatabilirsin.
+- **Hafif çalışma** kendiliğinden açıktır: seyrek kullanılan araçların tanımı gerektiğinde yüklenir, skill listesi kısaltılır, 16.000 karakteri aşan çıktıların ortası çıkarılır (baş, son ve hata satırları kalır). 24.000 karakteri aşan kod ve veri dosyalarında önce ilk 60 satır ve içindekiler listesi gelir. Sohbet yaklaşık 140 bin token olunca Claude Code eskiyi kendi özetine çevirir (uygulamanın sınırı daha yüksektir; eklenti bu oturumda `CLAUDE_CODE_AUTO_COMPACT_WINDOW` değerini düşürür, senin yazdığın değere dokunmaz). 40 ve üzeri kod dosyası olan deponun haritası arka planda Projenin `projem/` klasörüne yazılır. Bir şey eksik gelirse `/bc kapat hafif` ile o Projede kapatabilirsin.
 - İlk `/bc` skill'leri, gerekmeyen bağlayıcıları ve uzun hafızayı birlikte ele alır; tek onayla uygular.
 - Yalnızca skill eklenebilir; claude.ai tek bir Projeye eklenti kurmaya izin vermez.
 - `sil` yalnızca o Projeye eklenen skill'ler, `kapat` ve `aç` bunlar ve bağlayıcılar içindir. Hesaptaki eklentiler [Plugins sayfasından](https://claude.ai/customize/plugins) yönetilir.
@@ -72,9 +73,35 @@ Liste her zaman `/bc yardım` ile de çıkar. Proje sohbetlerindeki farklar tabl
 - Genel eklentileri silmez, kapatır. Her değişiklikten önce yedek alır, "Geri al" ile döner.
 - Her açılışta yeni sürüm var mı diye bakar (token harcamaz); Proje sohbetlerinde bunu `/bc` analizinde ve `/bc güncelle` ile yapar. Projeye kurulan skill'leri günde bir kez kontrol eder. Haber verir, onaysız kurmaz.
 - Sohbet büyüyünce uyarır ve kısa bir devir notu hazırlar.
+- Bütün dosyaları okumak yerine `ara.py` ile yalnızca ilgili satırları bulur; yapay zekâ kullanmaz, internete çıkmaz.
 - Ajanları yalnızca bağımsız parçalarda kullanmaya yönlendirir; 3'ten fazlası için sorar.
 
 Tasarruf miktarı projeye göre değişir; eklentinin gösterdiği rakamlar tahminidir.
+
+## Ekip
+
+`/bc ekip <iş>` yazınca ana sohbet kaptan olur; ortak bir iş notu yazar ve gerekirse şu yardımcıları çağırır:
+
+| Kim | İşi | Model |
+| :- | :- | :- |
+| kâşif | arar, okur, araştırır; dosya değiştirmez | Haiku |
+| usta | bir parçayı yapar ve dener | Sonnet |
+| denetçi | biten işi taze gözle denetler; dosya değiştirmez | Sonnet |
+
+Yardımcılar yalnızca işe uyan yeteneği okur: plan, hata bulma, test, tasarım, metin, kısa video, SEO, araştırma. Küçük işte ekip kurulmaz. Yayınlama, silme ve dışarı mesaj yine senin onayını ister.
+
+### Ne kadar tasarruf?
+
+Sahte bir API ile aynı iş adımları tekrar oynatıldı (gerçek Claude Code 2.1.356, Proje sohbetine benzer 60 bin token sabit yük). Sayılar bütün isteklerde okunan token toplamıdır:
+
+| İş | 1.7.0 | 1.8.0 | Fark |
+| :- | -: | -: | -: |
+| 36 adım, ekiple | 3,76 milyon | 1,19 milyon | %69 az (girdi ücreti yaklaşık %59 az) |
+| 36 adım, ekipsiz | 3,76 milyon | 3,43 milyon | %9 az |
+| 100 adım, ekipsiz | 12,76 milyon | 9,76 milyon | %24 az |
+| 5 adım | 0,38 milyon | 0,38 milyon | fark yok |
+
+Bu bir benzetimdir: ekibin aynı işi aynı sayıda adımda bitirdiği varsayılır, cevap yazma maliyeti sayılmaz. Sabit yükün küçük olduğu Code sekmesinde kazanç daha az olur, ekip orada daha pahalı bile gelebilir.
 
 ## Gizlilik
 
@@ -111,4 +138,4 @@ claude plugin validate .
 claude plugin test .
 ```
 
-Değişiklikler: [CHANGELOG.md](CHANGELOG.md) · Fikir kaynakları: [KAYNAKLAR.md](KAYNAKLAR.md) · Lisans: [MIT](LICENSE)
+Değişiklikler: [CHANGELOG.md](CHANGELOG.md) · Kaynaklar: [KAYNAKLAR.md](KAYNAKLAR.md) · Lisans: [MIT](LICENSE)

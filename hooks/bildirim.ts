@@ -14,7 +14,7 @@ const BILDIRIM_URL = 'https://github.com/dondurmaci63/better-claude/issues/new'
 const OLCUM_GUNU = 60
 
 /** Proje thread'i başına bir küçük dosya: yalnızca sayılar, ad ya da içerik yok. */
-export type Olcum = { baglam?: number; gizliArac?: number; gizliToken?: number; hafifToken?: number; yuzde?: number; dokum?: Record<string, number>; komut?: Sayim; hata?: Sayim }
+export type Olcum = { baglam?: number; gizliArac?: number; gizliToken?: number; hafifToken?: number; yuzde?: number; dokum?: Record<string, number>; ozet?: number; ozetToken?: number; komut?: Sayim; hata?: Sayim }
 
 /**
  * Gizlenen araç adları ile hafif çalışmanın çıkardığı karakterler; 4 karakter ≈ 1 token sayılır (tahmini).

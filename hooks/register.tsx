@@ -17,6 +17,8 @@ import { codeRaporu, codeSay, izinAyarla, izinSorusu, projeRaporu } from './gond
 import { arttir, hataTuru, komutTuru, mesajdakiKomut } from './sayim'
 import type { Sayim } from './sayim'
 import { kisaltilirMi, seyrekMi, skillListesiKisalt, sonucKisalt } from './hafif'
+import { BAS_SATIR, OKUMA_SINIRI, daraltilirMi, okumaNotu } from './okuma'
+import { OZET_TALIMATI, erkenOzet, haritalariHazirla } from './arkaplan'
 import { acilisKontrolu, guncelle } from './guncelleme'
 import {
   analizEt, aylikKontrol, eskiDevirNotlariniSil, geriAl, istekleAra, kullanilmayanlar, oneriMetni,
@@ -360,7 +362,7 @@ async function komutCalistir($: $, proje: string, args: string): Promise<{ text:
     const kapsam = (x[2] as 'genel' | 'proje') ?? 'proje'
     return { text: await planiYaz($, proje, [{ islem: 'ac', eklenti: id, kapsam, aciklama: `${x[1]} ${kapsam === 'genel' ? 'tüm projelerde' : 'bu projede'} aç` }], '') }
   }
-  if (/^(incele|sadele[şs]tir|tasar[ıi]m|harita)(?=\s|$)/.test(m) && !/\s(bul|ara|öner|oner)$/.test(m)) {
+  if (/^ekip(?=\s|$)/.test(m) || (/^(incele|sadele[şs]tir|tasar[ıi]m|harita)(?=\s|$)/.test(m) && !/\s(bul|ara|öner|oner)$/.test(m))) {
     return { text: 'Bunu Claude’a iletiyorum…', modele: `better-claude:projem skill'ini şu istekle çalıştır: ${args.trim()}` }
   }
   if (/kullanmad|kullanılmayan|kullanilmayan/.test(m) && /kapat/.test(m)) return { text: await kullanilmayanPlani($, proje) }
@@ -401,6 +403,9 @@ export const register: Register = on => {
   const ertelenen = new Map<string, number>()
   let skillKarakter = 0
   let ciktiKarakter = 0
+  // Sohbet kaç kez özete çevrildi ve toplam kaç token küçüldü
+  let ozetSayisi = 0
+  let ozetToken = 0
   let olcumAdi = ''
   let olcumYazildi = false
   // Bu thread'de bugün yazılan komut ve görülen hata sayıları (yalnızca adları belli sayaçlar)
@@ -426,7 +431,15 @@ export const register: Register = on => {
   on('session.start', async ($, e, next) => {
     cwd = e.cwd
     // Proje sohbetinde /bc'yi biz alırsak mesaj Claude'a hiç ulaşmaz ve cevap çıkmaz.
-    if (await projeSohbetiMi($)) return next(e)
+    if (await projeSohbetiMi($)) {
+      if (!e.agentId && (await (baglayicilar ??= baglayiciAyari($))).hafif !== false) {
+        await erkenOzet($).catch(() => arttir(hataSayisi, 'ozet'))
+        $.clock.after(4000, async () => {
+          await haritalariHazirla($, cwd).catch(() => arttir(hataSayisi, 'harita'))
+        })
+      }
+      return next(e)
+    }
     try {
       await $.command.register({
         name: KOMUT,
@@ -538,7 +551,7 @@ export const register: Register = on => {
     let text = SABIT_TALIMAT
     if (await projeSohbetiMi($)) {
       const { kapali, acik } = await (baglayicilar ??= baglayiciAyari($))
-      text = PROJE_TALIMATI + (kapali.length ? ` Connectors the user turned off for this Project (do not use or offer to connect; "/bc aç <name>" turns one back on): ${kapali.join(', ')}.${acik.length ? ` Still on: ${acik.join(', ')}.` : ''}` : '')
+      text = PROJE_TALIMATI.replace('<plugin>', $.plugin.root) + (kapali.length ? ` Connectors the user turned off for this Project (do not use or offer to connect; "/bc aç <name>" turns one back on): ${kapali.join(', ')}.${acik.length ? ` Still on: ${acik.join(', ')}.` : ''}` : '')
     }
     return { sections: [...r.sections, { id: `${MOD}:kurallar`, text, scope: 'session' as const }] }
   })
@@ -572,6 +585,17 @@ export const register: Register = on => {
     if (!e.text.includes('# MCP Server Instructions')) return next(e)
     const text = tanitimSil(e.text, await (baglayicilar ??= baglayiciAyari($)))
     return text === e.text ? next(e) : next({ ...e, text })
+  })
+
+  // Sohbet özete çevrilirken işi yeniden yaptıracak bilgiler kaybolmasın.
+  on('session.compact', async ($, e, next) => {
+    if (!(await projeSohbetiMi($))) return next(e)
+    const r = await next({ ...e, instructions: [e.instructions, OZET_TALIMATI].filter(Boolean).join('\n') })
+    if (!e.agentId && e.trigger !== 'precompute' && r.messages) {
+      ozetSayisi++
+      ozetToken += Math.max(0, (r.tokensBefore ?? 0) - (r.tokensAfter ?? 0))
+    }
+    return r
   })
 
   on('session.measure', async ($, e, next) => {
@@ -672,7 +696,7 @@ export const register: Register = on => {
           fazlaOnay = true
         }
         turAjan++
-        if (!e.model && e.subagent_type !== 'fork') {
+        if (!e.model && e.subagent_type !== 'fork' && !String(e.subagent_type ?? '').startsWith(`${MOD}:`)) {
           const okuyucu = ['Explore', 'claude-code-guide', 'web-fetch'].includes(String(e.subagent_type ?? ''))
           girdi = { ...e, model: okuyucu ? 'haiku' : 'sonnet' }
         }
@@ -686,7 +710,29 @@ export const register: Register = on => {
     } catch {
       /* kural hatası sohbeti bozmaz */
     }
+    let not = ''
+    try {
+      // Büyük dosyanın tamamı yerine başı ve içindekiler listesi gelir.
+      if (e.tool === 'Read' && daraltilirMi(e) && (await projeSohbetiMi($)) && (await (baglayicilar ??= baglayiciAyari($))).hafif !== false) {
+        const boy = (await $.fs.stat(e.file_path)).size
+        if (boy > OKUMA_SINIRI && boy < 2_000_000) {
+          const metin = await $.fs.read(e.file_path)
+          not = okumaNotu(metin)
+          const bas = metin.split('\n').slice(0, BAS_SATIR).join('\n').length
+          // Satırları çok uzun dosyada (tek satırlık JSON) baş da büyüktür; o zaman dokunma.
+          if (bas + not.length > boy / 2) not = ''
+          else {
+            girdi = { ...e, limit: BAS_SATIR }
+            if (!e.agentId) ciktiKarakter += boy - bas - not.length
+          }
+        }
+      }
+    } catch {
+      not = ''
+      girdi = e
+    }
     const sonuc = await next(girdi)
+    if (not && !('deny' in sonuc && sonuc.deny) && !sonuc.isError) return { ...sonuc, context: [...(sonuc.context ?? []), not] } as typeof sonuc
     if (anahtar && ('deny' in sonuc ? Boolean(sonuc.deny) : sonuc.isError === true)) basarisiz.set(anahtar, (basarisiz.get(anahtar) ?? 0) + 1)
     try {
       // Uzun çıktı sonraki her istekte yeniden okunur; baş, son ve hata satırları kalır.
@@ -735,8 +781,8 @@ export const register: Register = on => {
             gunuBaslat()
             if (!olcumAdi.startsWith(bugun())) olcumAdi = olcumKimligi()
             if ((await (baglayicilar ??= baglayiciAyari($))).bozuk) hataSayisi['ayar-bozuk'] = 1
-            const o = { baglam: baglam || undefined, ...olcumHesapla(gizlenen, baglam, hafif), ...(Object.keys(dokum).length ? { dokum } : {}), komut: komutSayisi, hata: hataSayisi }
-            if (gizlenen.size > 0 || hafif > 0 || Object.keys({ ...komutSayisi, ...hataSayisi }).length > 0) {
+            const o = { baglam: baglam || undefined, ...olcumHesapla(gizlenen, baglam, hafif), ...(Object.keys(dokum).length ? { dokum } : {}), ...(ozetSayisi ? { ozet: ozetSayisi, ozetToken } : {}), komut: komutSayisi, hata: hataSayisi }
+            if (gizlenen.size > 0 || hafif > 0 || ozetSayisi > 0 || Object.keys({ ...komutSayisi, ...hataSayisi }).length > 0) {
               await olcumYaz($, olcumAdi, o, !olcumYazildi)
               olcumYazildi = true
             }
