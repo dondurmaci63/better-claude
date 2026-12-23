@@ -3,7 +3,7 @@
 ## 1.8.0
 
 - Yeni: `/bc ekip <iş>`. Kâşif (Haiku), usta ve denetçi (Sonnet) küçük, boş bir sohbetle çalışır; ana sohbet yalnızca yönetir. Ortak iş notu sayesinde iş kaldığı yerden sürer.
-- Yeni: tek eklentide 8 yetenek: plan, hata bulma, test, tasarım, metin, kısa video, SEO, araştırma. Yalnızca işe uyan dosya okunur.
+- Yeni: tek eklentide 5 bölümde 9 yetenek (yazılım, tasarım, video, pazarlama, araştırma ve ortak plan). Yalnızca işe uyan dosya okunur.
 - Yeni: `ara.py`. Klasörde ya da tabloda yalnızca ilgili satırları bulur.
 - Optimizasyon (Proje sohbetleri): büyük kod ve veri dosyasında önce baş ve içindekiler listesi gelir.
 - Optimizasyon (Proje sohbetleri): sohbet yaklaşık 140 bin token olunca eskisi özete çevrilir; bitmemiş istekler, kararlar ve kimlikler korunur.
