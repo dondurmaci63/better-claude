@@ -48,9 +48,10 @@ Liste her zaman `/bc yardım` ile de çıkar. Proje sohbetlerindeki farklar tabl
 
 1.7.0 öncesindeki uzun komutlar (`/bc başla`, `/bc geri al`, `/bc rapor aç`...) da çalışır. Code'da ayrıca `/bc kapat kullanılmayan`, `/bc liste genel` ve sonuna `genel` ekleyerek bütün projelerde açma/kapatma vardır.
 
+**Bağ sorusu**: "bunu kim kullanıyor, değiştirirsem ne bozulur?" diye normal yaz; Claude dosyaları tek tek açmadan import bağlarından cevaplar. Python gerekir, başka kurulum istemez.
+
 **Proje sohbetlerinde** komutların çoğu çalışır, farklar şunlar:
 
-- **Bağ sorusu**: "bunu kim kullanıyor, değiştirirsem ne bozulur?" diye normal yaz; Claude dosyaları tek tek açmadan import bağlarından cevaplar. Python gerekir, başka kurulum istemez
 - **Hafif çalışma** kendiliğinden açıktır: seyrek kullanılan araçların tanımı gerektiğinde yüklenir, skill listesi kısaltılır, 16.000 karakteri aşan çıktıların ortası çıkarılır (baş, son ve hata satırları kalır). 24.000 karakteri aşan kod ve veri dosyalarında önce ilk 60 satır ve içindekiler listesi gelir. Sohbet yaklaşık 140 bin token olunca Claude Code eskiyi kendi özetine çevirir (uygulamanın sınırı daha yüksektir; eklenti bu oturumda `CLAUDE_CODE_AUTO_COMPACT_WINDOW` değerini düşürür, senin yazdığın değere dokunmaz). 40 ve üzeri kod dosyası olan deponun haritası arka planda Projenin `projem/` klasörüne yazılır. Bir şey eksik gelirse `/bc kapat hafif` ile o Projede kapatabilirsin.
 - `/bc` sormadan şunları yapar: projeye uygun kalıcı ekibi kurar, açıkça ilgisiz bağlayıcıları o Projede gizler, hafızadaki tekrarları yedek alarak birleştirir. `/bc geri` hepsini geri alır. Dışarıdan skill eklemek ve hesabını değiştirmek için yine onayını ister.
 - Yalnızca skill eklenebilir; claude.ai tek bir Projeye eklenti kurmaya izin vermez.
