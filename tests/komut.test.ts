@@ -14,5 +14,6 @@ test('yeni kısa komutlar ve eski adları aynı türde sayılır', () => {
   expect(komutTuru('aç vercel')).toBe('ac')
   expect(komutTuru('iptal')).toBe('iptal')
   expect(komutTuru('devir')).toBe('devir')
+  expect(komutTuru('limit openrouter')).toBe('limit')
   expect(komutTuru('bul tasarım skilli')).toBe('bul')
 })

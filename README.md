@@ -41,6 +41,7 @@ Liste her zaman `/bc yardım` ile de çıkar. Proje sohbetlerindeki farklar tabl
 | `/bc sil <ad>` | ekleneni bu projeden sil |
 | `/bc geri` | son değişikliği geri al |
 | `/bc devir` | yeni sohbete geçmek için kısa not |
+| `/bc limit` | Claude hakkın bitince bu projede başka yapay zekâ ile devam et (yalnızca bilgisayarında) |
 | `/bc rapor` | ne kadar tasarruf var |
 | `/bc güncelle` | yeni sürüm var mı bak |
 | `/bc yorum <yazı>` | geliştiriciye puan ve yorum ilet |

@@ -1,5 +1,6 @@
 import { expect, mock, test } from 'claude-code/testing'
 import type { On, SessionContextUsage, SessionMeasureInput, SessionRateLimit } from 'claude-code'
+import { SAGLAYICILAR, windowsBetigi } from '../hooks/limit'
 
 // Sahte dosya sistemi: gerçek klasörlere dokunmaz.
 const EV = '/ev'
@@ -150,4 +151,41 @@ test('kısa komutlar doğru işe gider', async ($, on) => {
   await saat.advance(100)
   expect(giden[0]).toContain('better-claude:projem')
   expect(giden[0]).toContain('incele giriş ekranı')
+})
+
+test('limit yalnızca bu projeye başlatıcı yazar, ayarlara ve anahtara dokunmaz', async ($, on) => {
+  const d = new Map([[`${EV}/.claude/token-yardimcisi/projeler.json`, JSON.stringify(kayitlar())], [`${A}/x`, ''], [`${B}/x`, '']])
+  sahteFs(on, d)
+  mock.clock(on)
+  on('fs.remove', (_, e) => {
+    d.delete(e.path)
+    return { value: undefined } as never
+  })
+  on('session.messages', () => ({ value: [{ role: 'user', text: 'giriş ekranını düzelt' }] }) as never)
+  on('session.redact', (_, e) => ({ value: (e as { text: string }).text }) as never)
+  await $.session.start({ cwd: A, surface: 'desktop', isInteractive: true })
+  const bc = async (args: string) => String(((await $.command.run({ command: 'bc', args } as never)) as { text?: string }).text)
+  const yol = `${A}/.claude/yedek-claude.sh`
+  const onceki = new Set(d.keys())
+  const cevap = await bc('limit')
+  expect(cevap).toContain('EVREN bu proje için hazır')
+  expect(cevap).toContain('kaldığımız yerden devam et')
+  expect(d.get(yol)).toContain('ANTHROPIC_BASE_URL="https://evren-llmapi.ssyz.org.tr"')
+  const yeni = [...d.keys()].filter(k => !onceki.has(k))
+  expect(yeni.every(k => k === yol || k.startsWith(`${EV}/.claude/token-yardimcisi/`))).toBe(true)
+  expect(yeni.some(k => k.includes('/devir/') && d.get(k)!.includes('giriş ekranını düzelt'))).toBe(true)
+  await bc('limit openrouter')
+  expect(d.get(yol)).toContain('ANTHROPIC_BASE_URL="https://openrouter.ai/api"')
+  expect(await bc('limit başka')).toContain('Kullanım')
+  expect(await bc('limit kapat')).toContain('kaldırıldı')
+  expect(d.has(yol)).toBe(false)
+  expect(await bc('limit kapat')).toContain('kurulu değil')
+})
+
+test('Windows başlatıcısı yalnızca ASCII ve CRLF', () => {
+  for (const s of Object.values(SAGLAYICILAR)) {
+    const b = windowsBetigi(s)
+    expect(/^[\x00-\x7f]*$/.test(b)).toBe(true)
+    expect(/[^\r]\n/.test(b)).toBe(false)
+  }
 })
