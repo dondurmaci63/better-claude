@@ -2,6 +2,8 @@
 """Kod haritası: dosyalar, içlerindeki adlar ve en çok kullanılanlar.
 
 Kullanım: harita.py <kod klasörü> <hedef.md>
+          harita.py <kod klasörü> --bag <dosya ya da ad>        ne kullanıyor, kim kullanıyor, değişirse ne etkilenir
+          harita.py <kod klasörü> --bag <birinci> <ikinci>      ikisi birbirine nereden bağlı
 Yalnızca metin olarak okur; kodu çalıştırmaz, internete çıkmaz, yapay zekâ kullanmaz.
 """
 import os
@@ -98,12 +100,8 @@ def eski_notlar(hedef):
         return {}
 
 
-def main():
-    if len(sys.argv) != 3:
-        sys.exit(__doc__)
-    kok, hedef = os.path.abspath(sys.argv[1]), sys.argv[2]
-    if not os.path.isdir(kok):
-        sys.exit(f"Klasör yok: {kok}")
+def tara(kok):
+    """dosya -> (satır sayısı, adlar, import yazıları) ve dosya -> kullandığı dosyalar"""
     bilgi = {}
     for y in dosyalar(kok):
         tam = os.path.join(kok, y)
@@ -124,10 +122,89 @@ def main():
     for y in bilgi:
         govdeler.setdefault(govde(y), y)
         sonlar[govde(y).split("/")[-1]].append(y)
-    kullanan = Counter()
-    for y, (_, _, getir) in bilgi.items():
-        for h in {coz(y, g, govdeler, sonlar) for g in getir} - {None, y}:
-            kullanan[h] += 1
+    return bilgi, {y: {coz(y, g, govdeler, sonlar) for g in b[2]} - {None, y} for y, b in bilgi.items()}
+
+
+def gecenler(kok, yol, ad):
+    """Adın dosyada geçtiği satır numaraları."""
+    k = re.compile(r"(?<![\w$])" + re.escape(ad) + r"(?![\w$])")
+    with open(os.path.join(kok, yol), encoding="utf-8", errors="replace") as f:
+        return [i for i, s in enumerate(f, 1) if k.search(s)]
+
+
+def bul(bilgi, aranan):
+    """(dosya, ad ya da None). Birden çok yere uyuyorsa tahmin etmez, adayları yazıp durur."""
+    a = aranan.replace(os.sep, "/").removeprefix("./")
+    adli = [(y, a) for y in bilgi if a in bilgi[y][1]]
+    aday = [(a, None)] if a in bilgi else [(y, None) for y in bilgi if y.endswith("/" + a) or govde(y) == a] or adli
+    if not aday:
+        sys.exit(f"Bulunamadı: {aranan}. Grep ile dene.")
+    if len(aday) > 1:
+        sys.exit(f"{aranan} birden çok yerde var, dosya yoluyla sor:\n" + "\n".join(f"  {y}" for y, _ in aday[:15]))
+    return aday[0]
+
+
+def liste(baslik, satirlar, en_cok=20):
+    fazla = [f"  +{len(satirlar) - en_cok} tane daha"] if len(satirlar) > en_cok else []
+    print("\n".join([f"{baslik} ({len(satirlar)}):"] + [f"  {s}" for s in satirlar[:en_cok]] + fazla))
+
+
+def bag(kok, bilgi, giden, aranan):
+    gelen = defaultdict(set)
+    for y, hedefler in giden.items():
+        for h in hedefler:
+            gelen[h].add(y)
+    (y, ad), *diger = [bul(bilgi, a) for a in aranan]
+    if diger:
+        son, onceki, sira = diger[0][0], {y: None}, [y]
+        for s in sira:
+            for k in sorted(giden[s] | gelen[s]):
+                if k not in onceki:
+                    onceki[k] = s
+                    sira.append(k)
+        if son not in onceki:
+            sys.exit(f"{y} ile {son} arasında import bağı bulunamadı.")
+        yol = [son]
+        while onceki[yol[-1]]:
+            yol.append(onceki[yol[-1]])
+        yol.reverse()
+        print(yol[0] + "".join((" → " if b in giden[a] else " ← ") + b for a, b in zip(yol, yol[1:])))
+        print("(→ kullanıyor, ← onu kullanan)")
+        return
+    if ad:
+        print(f"{ad}: {y}:{(gecenler(kok, y, ad) or ['?'])[0]}")
+        yerler = {k: gecenler(kok, k, ad) for k in bilgi if k != y}
+        yaz = lambda kume: [f"{k}:{','.join(map(str, yerler[k][:5]))}" for k in sorted(kume) if yerler[k]]
+        dogrudan = {k for k in gelen[y] if yerler[k]}
+        liste("Kullanan", yaz(dogrudan))
+        olasi = yaz(set(yerler) - dogrudan)
+        if olasi:
+            liste("Aynı ad geçiyor ama import bağı görünmüyor, bakıp emin ol", olasi, 8)
+    else:
+        print(f"{y}: {bilgi[y][0]} satır; " + ", ".join(bilgi[y][1][:15]))
+        liste("Kullandıkları", sorted(giden[y]))
+        dogrudan = gelen[y]
+        liste("Onu kullananlar", sorted(dogrudan))
+    dolayli, sira = set(dogrudan) | {y}, list(dogrudan)
+    for s in sira:
+        for k in gelen[s] - dolayli:
+            dolayli.add(k)
+            sira.append(k)
+    liste("Değişirse dolaylı etkilenebilecekler", sorted(dolayli - dogrudan - {y}), 12)
+
+
+def main():
+    a = sys.argv[1:]
+    bagli = len(a) in (3, 4) and a[1] == "--bag"
+    if not bagli and (len(a) != 2 or a[1].startswith("--")):
+        sys.exit(__doc__)
+    kok, hedef = os.path.abspath(a[0]), a[1]
+    if not os.path.isdir(kok):
+        sys.exit(f"Klasör yok: {kok}")
+    bilgi, giden = tara(kok)
+    if bagli:
+        return bag(kok, bilgi, giden, a[2:])
+    kullanan = Counter(h for hedefler in giden.values() for h in hedefler)
 
     def git(*a):
         try:
