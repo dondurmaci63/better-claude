@@ -29,6 +29,7 @@ DEPO = `/mnt/project-files/projem/`: `skills/<ad>/`, `yedek/`, `olcum/` ve `hari
 /bc sil <ad> : ekleneni bu projeden sil
 /bc geri : son değişikliği geri al
 /bc devir : yeni sohbete geçmek için kısa not
+/bc limit : Claude hakkın bitince başka yapay zekâ ile devam et (bilgisayarında)
 /bc rapor : ne kadar tasarruf var
 /bc güncelle : yeni sürüm var mı bak
 /bc yorum <yazı> : geliştiriciye puan ve yorum ilet
@@ -67,6 +68,7 @@ Boş `/bc` bitince `BETTER_CLAUDE_RAPOR` tanımsız ya da `evet` ise ve `DEPO/ra
 - **geri** (eski: geri al): Değişiklikler'deki son kaydın tersini uygula ve ne yaptığını söyle. Silinen skill'i aynı kaynağın aynı commit'inden yeniden inceleyip ekle.
 - **güncelle**: kurulu sürüm `${CLAUDE_PLUGIN_ROOT}/.claude-plugin/plugin.json`, son sürüm `https://raw.githubusercontent.com/dondurmaci63/better-claude/main/.claude-plugin/plugin.json` içindeki `version`. Yenisi varsa: claude.ai/customize/plugins sayfasında Better-Claude mağazası için "Check for updates", sonra yeni mesaj. Eklenen skill'lerin deposunda yeni commit varsa haber ver, onaysız güncelleme.
 - **devir**: En çok 15 satırlık not yaz: amaç, son durum, kararlar, sıradaki adım, önemli dosyalar. Şifre yazma. `DEPO/devir.md`ye kaydet ve yeni işte yapıştırılacak tek satırı ver: `/mnt/project-files/projem/devir.md dosyasını oku ve devam et.`
+- **limit** (EVREN, openrouter, kapat): Proje sohbeti Anthropic'in bulutunda çalışır, buradan başka yapay zekâya geçilemez; bunu tek cümleyle söyle. Yolu anlat: proje klasörünü bilgisayarda Claude Code ile (masaüstünde Code sekmesi ya da terminal) açıp orada `/bc limit` yazınca, yalnızca o projede EVREN'in DeepSeek modeliyle çalışan ayrı bir pencere hazırlanır. Taşınacak iş varsa hak bitmeden `/bc devir` öner. Anahtar isteme, sohbete yazdırma.
 - **durum, kullanılmayan, kapat/aç ... genel**: Proje sohbetinde yapılamaz (sayaçlara, kullanım kaydına ve hesap ayarına erişim yok). Bunu tek cümleyle söyle.
 - Başka bir cümle: en yakın komutu uygula. Kullanıcıya önerirken yeni adları kullan.
 

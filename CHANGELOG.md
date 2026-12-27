@@ -1,5 +1,9 @@
 # Değişiklikler
 
+## 1.10.0
+
+- Yeni: `/bc limit`. Claude hakkı bitince, yalnızca yazıldığı projede başka bir yapay zekâ ile çalışan ayrı bir Claude Code penceresi hazırlar: EVREN (DeepSeek) ya da `/bc limit openrouter` ile ücretsiz modeller. Son konuşmayı da yanına kaydeder. Claude ayarlarına dokunmaz; anahtar sohbete ve projeye yazılmaz. Kaldırma: `/bc limit kapat`.
+
 ## 1.9.0
 
 - Yeni: bağ sorusu. "Bunu kim kullanıyor, değiştirirsem ne bozulur, bu ikisi nasıl bağlı" sorularını Claude dosyaları tek tek açmadan cevaplar. Yapay zekâ ve kurulum gerektirmez, hep güncel koda bakar.

@@ -20,6 +20,7 @@ import { kisaltilirMi, seyrekMi, skillListesiKisalt, sonucKisalt } from './hafif
 import { BAS_SATIR, OKUMA_SINIRI, daraltilirMi, okumaNotu } from './okuma'
 import { OZET_TALIMATI, ekipKuruluMu, erkenOzet, haritalariHazirla } from './arkaplan'
 import { acilisKontrolu, guncelle } from './guncelleme'
+import { limitKomutu } from './limit'
 import {
   analizEt, aylikKontrol, eskiDevirNotlariniSil, geriAl, istekleAra, kullanilmayanlar, oneriMetni,
   planiUygula, planMetni, projelerim, projelerimMetni, skillKaldir, tasarrufMetni,
@@ -276,6 +277,7 @@ const KISA: [RegExp, string][] = [
   [/^sil(?=\s|$)/i, 'kaldır'],
   [/^yorum(?=\s|$)/i, 'geri bildirim'],
   [/^(aç|kapat) rapor$/i, 'rapor $1'],
+  [/^kapat limi?t$/i, 'limit kapat'],
   [/^iptal (?=\d+$)/i, 'reddet '],
   [/^kapat( kullanılmayan)?$/i, 'kullanılmayan'],
   [/^liste genel$/i, 'genel'],
@@ -331,6 +333,7 @@ async function komutCalistir($: $, proje: string, args: string): Promise<{ text:
     const { s } = await sayaclariHesapla($)
     return { text: sayacMetni(s) }
   }
+  if ((b = /^limi?t(?:\s+(.*))?$/.exec(m))) return { text: await limitKomutu($, proje, b[1] ?? '') }
   if (m.startsWith('devir')) return { text: await devirNotu($, proje) }
   if (m === 'plan') return { text: planMetni((await projeOku($, proje)).bekleyenPlan) }
   let x: RegExpExecArray | null
@@ -445,7 +448,7 @@ export const register: Register = on => {
       await $.command.register({
         name: KOMUT,
         description: 'Projemi analiz et, eklenti bul/kur, projelerimi göster, kullanmadıklarımı kapat',
-        argumentHint: '[bul <istek> | incele <ne> | onayla | liste | aç/kapat <ad> | geri | devir | yardım]',
+        argumentHint: '[bul <istek> | incele <ne> | onayla | liste | aç/kapat <ad> | geri | devir | limit | yardım]',
       })
     } catch (h) {
       $.ui.toast(`/${KOMUT} komutu eklenemedi, tuşları kullanabilirsin: ${kisalt(hataMetni(h), 120)}`)

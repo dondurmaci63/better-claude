@@ -11,6 +11,7 @@ export const YARDIM = `/bc : projene bak, eksikleri ve gereksizleri tek listede 
 /bc sil <ad> : ekleneni bu projeden sil
 /bc geri : son değişikliği geri al
 /bc devir : yeni sohbete geçmek için kısa not
+/bc limit : Claude hakkın bitince bu projede EVREN ile devam et (yedek: limit openrouter)
 /bc rapor : tasarruf, sohbet doluluğu ve kalan limit
 /bc güncelle : yeni sürüm var mı bak
 /bc yorum <yazı> : geliştiriciye puan ve yorum ilet
