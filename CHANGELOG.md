@@ -3,6 +3,7 @@
 ## 1.9.0
 
 - Yeni: bağ sorusu. "Bunu kim kullanıyor, değiştirirsem ne bozulur, bu ikisi nasıl bağlı" sorularını Claude dosyaları tek tek açmadan cevaplar. Yapay zekâ ve kurulum gerektirmez, hep güncel koda bakar.
+- Yeni: hareketli video yeteneği. Tarif edilen videoyu, animasyonlu yazıyı ya da tanıtımı HyperFrames ile MP4 yapar; yazıyı çekilmiş videonun üstüne de koyar. Eksik araç varsa kurmadan önce sorar.
 - Değişti: Proje sohbetinde eklenti güncellendikten sonra yazılan ilk `/bc`, eski kurulumu da yeni sürüme göre tamamlar; elle yazdıkların korunur.
 
 ## 1.8.0

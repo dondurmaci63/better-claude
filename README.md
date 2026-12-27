@@ -90,7 +90,7 @@ Tasarruf miktarı projeye göre değişir; eklentinin gösterdiği rakamlar tahm
 | usta | bir parçayı yapar ve dener | Sonnet |
 | denetçi | biten işi taze gözle denetler; dosya değiştirmez | Sonnet |
 
-Yardımcılar yalnızca işe uyan yeteneği okur: plan, hata bulma, test, tasarım, metin, kısa video, video kurgu, SEO, araştırma. Küçük işte ekip çağrılmaz. Proje sohbetinde `/bc` bir kez yazılınca ekip o Projede kalıcı olur (`projem/ekip.md`) ve büyük işlerde komut yazmadan çalışır; bu durumda sınır 3 yerine 5 yardımcıdır. Yayınlama, silme ve dışarı mesaj yine senin onayını ister.
+Yardımcılar yalnızca işe uyan yeteneği okur: plan, hata bulma, test, tasarım, metin, kısa video, video kurgu, hareketli video, SEO, araştırma. Küçük işte ekip çağrılmaz. Proje sohbetinde `/bc` bir kez yazılınca ekip o Projede kalıcı olur (`projem/ekip.md`) ve büyük işlerde komut yazmadan çalışır; bu durumda sınır 3 yerine 5 yardımcıdır. Yayınlama, silme ve dışarı mesaj yine senin onayını ister.
 
 ### Ne kadar tasarruf?
 
