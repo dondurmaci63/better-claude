@@ -2,13 +2,13 @@
 
 ## Başla
 Kullanıcı `/bc` yazıp unutmak istiyor: en iyi düzeni **kendin seç, hemen uygula, sonra ne yaptığını söyle**. Yalnızca geri alınabilen ve bu Projede kalan işleri sormadan yap; gerisini sona bırak.
-1. Analiz'in 1-2. adımlarıyla Projeyi baştan tanı. Amacı hiçbir yerden anlaşılmıyorsa yalnızca bunu sor. Daha önce kurulduysa yalnızca eksik ya da değişen kısmı yap.
+1. Analiz'in 1-2. adımlarıyla Projeyi baştan tanı. Amacı hiçbir yerden anlaşılmıyorsa yalnızca bunu sor. Daha önce kurulduysa yalnızca eksik ya da değişen kısmı yap: `ekip.md`yi yeni şablon ve `yetenek/LISTE.md` ile karşılaştır, eksik bölümü ekle, elle yazılanı koru.
 2. **Ekip (sormadan)**: `DEPO/ekip.md` yoksa ya da Proje değiştiyse aşağıdaki **Ekip kur**.
 3. **Gerekmeyen bağlayıcı (sormadan)**: `baglayici.md`deki gibi, Projenin amacıyla açıkça ilgisiz olanları bu Projede kapat. Şunlara dokunma ve belirt: emin olmadıkların, kullanıcının daha önce açtığı, zamanlanmış bir işin kullanıyor olabileceği.
 4. **Hafıza (sormadan)**: `MEMORY.md`yi önce `DEPO/yedek/`e kopyala, sonra yalnızca birebir tekrar eden satırları birleştir. Anlam değiştirebilecek kısaltmayı 6. adıma yaz.
 5. **Hafif çalışma**: kullanıcı kapatmadıysa zaten açık; dokunma.
 6. **Onay isteyenler**: dışarıdan skill (en çok 3 ihtiyaç için Bul'un 1-6. adımları; önce better-claude'un kendi yeteneklerine bak, `yetenek/LISTE.md`), hafıza kısaltması, hesaba eklenecek bağlayıcı ya da eklenti (yalnızca açıkça gerekliyse, en çok 2). Bekleyen'e numaralı yaz. Yoksa hiç sözünü etme.
-7. Yazdıklarını yeniden okuyup doğrula. Biri başarısızsa diğerlerine devam et ve söyle. `kayit.md`de Değişiklikler'e **tek değişiklik** olarak yaz; `/bc geri` hepsini geri alır.
+7. Yazdıklarını yeniden okuyup doğrula. Biri başarısızsa diğerlerine devam et ve söyle. `kayit.md`de Son analiz'e `Kurulum sürümü: <eklentinin sürümü>` yaz, Değişiklikler'e **tek değişiklik** olarak yaz; `/bc geri` hepsini geri alır.
 8. En çok 10 satırlık sonuç: kurulan ekip (bölüm ve kısa görevi), kapatılanlar, varsa tek soruyla onay bekleyenler. "Bundan sonra işini normal yaz, büyükse ekip kendiliğinden çalışır; yeni işlerde geçerli. Geri almak için `/bc geri`" de.
 
 ## Ekip kur

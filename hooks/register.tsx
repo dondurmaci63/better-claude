@@ -553,9 +553,9 @@ export const register: Register = on => {
     if (await projeSohbetiMi($)) {
       const { kapali, acik } = await (baglayicilar ??= baglayiciAyari($))
       const kurallar = PROJE_TALIMATI + ((await (ekip ??= ekipKuruluMu($))) ? EKIP_TALIMATI : '')
-      text = kurallar.replaceAll('<plugin>', $.plugin.root) + (kapali.length ? ` Connectors the user turned off for this Project (do not use or offer to connect; "/bc aç <name>" turns one back on): ${kapali.join(', ')}.${acik.length ? ` Still on: ${acik.join(', ')}.` : ''}` : '')
+      text = kurallar + (kapali.length ? ` Connectors the user turned off for this Project (do not use or offer to connect; "/bc aç <name>" turns one back on): ${kapali.join(', ')}.${acik.length ? ` Still on: ${acik.join(', ')}.` : ''}` : '')
     }
-    return { sections: [...r.sections, { id: `${MOD}:kurallar`, text, scope: 'session' as const }] }
+    return { sections: [...r.sections, { id: `${MOD}:kurallar`, text: text.replaceAll('<plugin>', $.plugin.root), scope: 'session' as const }] }
   })
 
   // Bu Projede kapatılan bağlayıcıların araçları Claude'a hiç gösterilmez.

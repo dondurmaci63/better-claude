@@ -12,5 +12,9 @@ Proje sohbetinde 40 ve üzeri kod dosyası olan depoların haritası her iş ba�
 4. Code'da CLAUDE.md'ye haritanın yerini yazan tek satır eklemeyi öner, onaysız ekleme. Proje sohbetinde satır gerekmez; eklenti yerini zaten söyler.
 5. `kayit.md`de Değişiklikler'e yaz (Proje sohbeti). Kullanıcıya dosya sayısını, haritanın yaklaşık token'ını (karakter / 4, "tahmini") ve yerini söyle.
 
+**Bağ sorusu** ("bunu kim kullanıyor", "değişirse ne bozulur", "bu ikisi nasıl bağlı"): haritaya gerek yok, her boyda projede çalışır ve hep güncel koda bakar:
+`python3 "${CLAUDE_SKILL_DIR}/harita.py" <kod klasörü> --bag <dosya ya da ad> [ikincisi]`
+Yalnızca import bağlarını görür; çalışırken kurulan bağları (metinle çağırma, ayar dosyası) göremez.
+
 **Kullanırken**: harita yön gösterir, kanıt değildir. Önce haritada Grep, sonra gerçek dosyada yalnızca gereken satırlar. Başlıktaki commit eskiyse ve aradığın yoksa betiği yeniden çalıştır; elle yazılan açıklamalar korunur.
 **harita sil**: harita dosyasını (ve eski sürümün hafıza satırını) sil. Kendiliğinden yeniden yazılmasın istenirse `/bc kapat hafif` gerekir; söyle.

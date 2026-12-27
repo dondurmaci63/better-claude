@@ -14,7 +14,7 @@ Elde video ya da ses varken: kes, dikey yap, altyazı ekle, sesi düzelt. Fikir 
 - **Ses düzeyi**: `-af loudnorm=I=-14:TP=-1.5:LRA=11`. Müziği konuşmanın altında tut: `-filter_complex "[1:a]volume=0.12[m];[0:a][m]amix=inputs=2:duration=first:normalize=0[s]" -map 0:v -map "[s]"`
 - **Son çıktı**: `-c:v libx264 -crf 20 -pix_fmt yuv420p -r 30 -c:a aac -b:a 160k -movflags +faststart`
 
-**Yazı ve hareket** (başlık, sayaç, animasyon): HTML ile yapıp videoya çeviren HyperFrames (`npx hyperframes init`, `preview`, `render`) ya da projede React varsa Remotion. Kurmadan önce sor, lisansına bak.
+**Yazı ve hareket** (başlık, sayaç, animasyon): `hareket.md`.
 
 **Kendin bak**: `ffmpeg -v error -y -i son.mp4 -vf "fps=1/3,scale=270:-2,tile=5x2" -frames:v 1 bak.png` ile tek resimde kareleri gör; yazı taşıyor mu, ilk kare boş mu. Süreyi, boyutu ve sesin varlığını `ffprobe` ile denetle.
 

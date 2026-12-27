@@ -48,6 +48,8 @@ Liste her zaman `/bc yardım` ile de çıkar. Proje sohbetlerindeki farklar tabl
 
 1.7.0 öncesindeki uzun komutlar (`/bc başla`, `/bc geri al`, `/bc rapor aç`...) da çalışır. Code'da ayrıca `/bc kapat kullanılmayan`, `/bc liste genel` ve sonuna `genel` ekleyerek bütün projelerde açma/kapatma vardır.
 
+**Bağ sorusu**: "bunu kim kullanıyor, değiştirirsem ne bozulur?" diye normal yaz; Claude dosyaları tek tek açmadan import bağlarından cevaplar. Python gerekir, başka kurulum istemez.
+
 **Proje sohbetlerinde** komutların çoğu çalışır, farklar şunlar:
 
 - **Hafif çalışma** kendiliğinden açıktır: seyrek kullanılan araçların tanımı gerektiğinde yüklenir, skill listesi kısaltılır, 16.000 karakteri aşan çıktıların ortası çıkarılır (baş, son ve hata satırları kalır). 24.000 karakteri aşan kod ve veri dosyalarında önce ilk 60 satır ve içindekiler listesi gelir. Sohbet yaklaşık 140 bin token olunca Claude Code eskiyi kendi özetine çevirir (uygulamanın sınırı daha yüksektir; eklenti bu oturumda `CLAUDE_CODE_AUTO_COMPACT_WINDOW` değerini düşürür, senin yazdığın değere dokunmaz). 40 ve üzeri kod dosyası olan deponun haritası arka planda Projenin `projem/` klasörüne yazılır. Bir şey eksik gelirse `/bc kapat hafif` ile o Projede kapatabilirsin.
@@ -88,7 +90,7 @@ Tasarruf miktarı projeye göre değişir; eklentinin gösterdiği rakamlar tahm
 | usta | bir parçayı yapar ve dener | Sonnet |
 | denetçi | biten işi taze gözle denetler; dosya değiştirmez | Sonnet |
 
-Yardımcılar yalnızca işe uyan yeteneği okur: plan, hata bulma, test, tasarım, metin, kısa video, video kurgu, SEO, araştırma. Küçük işte ekip çağrılmaz. Proje sohbetinde `/bc` bir kez yazılınca ekip o Projede kalıcı olur (`projem/ekip.md`) ve büyük işlerde komut yazmadan çalışır; bu durumda sınır 3 yerine 5 yardımcıdır. Yayınlama, silme ve dışarı mesaj yine senin onayını ister.
+Yardımcılar yalnızca işe uyan yeteneği okur: plan, hata bulma, test, tasarım, metin, kısa video, video kurgu, hareketli video, SEO, araştırma. Küçük işte ekip çağrılmaz. Proje sohbetinde `/bc` bir kez yazılınca ekip o Projede kalıcı olur (`projem/ekip.md`) ve büyük işlerde komut yazmadan çalışır; bu durumda sınır 3 yerine 5 yardımcıdır. Yayınlama, silme ve dışarı mesaj yine senin onayını ister.
 
 ### Ne kadar tasarruf?
 
